@@ -1283,6 +1283,34 @@
   .cmp-head-cell { display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; }
   .cmp-head-cell img { width: 48px; height: 48px; object-fit: contain; }
   .cmp-head-cell img.pixel { image-rendering: pixelated; }
+  .cmp-pwr-wrap { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; }
+  .cmp-pwr-input {
+    width: 58px; padding: 4px 6px; text-align: center;
+    background: var(--bg-deep); border: 1px solid var(--border-strong);
+    border-radius: 7px; font-size: 0.82rem; font-weight: 800; color: var(--gold-bright);
+    font-variant-numeric: tabular-nums;
+  }
+  .cmp-pwr-input:focus { outline: none; border-color: var(--gold); }
+  .cmp-step-btn {
+    padding: 3px 6px; border-radius: 6px; border: 1px solid var(--border-strong);
+    background: rgba(255,255,255,0.05); color: var(--text-sub); font-size: 0.7rem; font-weight: 800;
+  }
+  .cmp-step-btn:hover { color: var(--text); border-color: var(--cyan); }
+  .cmp-verdict {
+    margin: 0 0 12px; padding: 10px 13px; border-radius: 11px;
+    background: linear-gradient(135deg, rgba(52,211,153,0.12), rgba(34,211,238,0.1));
+    border: 1px solid rgba(52,211,153,0.35);
+    font-size: 0.82rem; color: var(--text); line-height: 1.5;
+  }
+  .cmp-verdict strong { color: var(--emerald-bright); }
+  .cmp-formula-note {
+    margin: 10px 0 0; font-size: 0.72rem; color: var(--text-muted); line-height: 1.55;
+  }
+  .cmp-sync-btn {
+    padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(251,191,36,0.45);
+    background: var(--gold-bg); color: var(--gold-bright); font-size: 0.74rem; font-weight: 800;
+  }
+  .cmp-sync-btn:hover { border-color: var(--gold-bright); }
 
   /* Toast */
   .toast {
@@ -1537,6 +1565,7 @@ ITEMS.forEach(it => {
 let currentFilteredIds = [];
 let activeModalItemId = null;
 let compareIds = [];
+let comparePowers = {};
 
 const CATS = [
   { id: 'all', label: 'すべて' },
@@ -1880,61 +1909,152 @@ function renderCompareTray() {
   });
 }
 
+function calcScaledDps(baseDps, power) {
+  const p = Math.max(1, Math.min(200, Number(power) || 1));
+  return baseDps * (1 + 0.05 * (p - 1));
+}
+
+function clampPower(v) {
+  const n = Math.round(Number(v));
+  if (!Number.isFinite(n)) return 100;
+  return Math.max(1, Math.min(200, n));
+}
+
 function openCompareModal() {
   const items = compareIds.map(id => ITEM_BY_ID.get(id)).filter(Boolean);
   if (items.length < 2) return;
   activeModalItemId = null;
 
-  const dpsVals = items.map(i => (typeof i.dpsNum === 'number' ? i.dpsNum : -1));
-  const maxDps = Math.max(...dpsVals);
-  const cdVals = items.map(i => (typeof i.cdNum === 'number' ? i.cdNum : 999999));
-  const minCd = Math.min(...cdVals);
-  const soulVals = items.map(i => (typeof i.soulNum === 'number' ? i.soulNum : 999999));
-  const minSoul = Math.min(...soulVals);
+  items.forEach(it => {
+    if (typeof comparePowers[it.id] !== 'number') comparePowers[it.id] = 100;
+  });
 
   const body = document.getElementById('modalBody');
   body.className = 'modal is-compare';
-  body.innerHTML = `
-    <button class="modal-close" type="button" id="modalCloseBtn" aria-label="閉じる">✕</button>
-    <h2 class="modal-title" id="modalTitle" style="margin-bottom:14px;">⚔ 装備 VS 比較</h2>
-    <div style="overflow-x:auto;">
-      <table class="cmp-table">
-        <thead>
-          <tr>
-            <th></th>
-            ${items.map(it => `<td><div class="cmp-head-cell">
-              <img src="${it.img}" alt="" class="${it.imgKind === 'pixel' ? 'pixel' : ''}">
-              <strong>${esc(it.name)}</strong>
-              ${rarityBadge(it)}
-            </div></td>`).join('')}
-          </tr>
-        </thead>
-        <tbody>
-          <tr><th>分類</th>${items.map(i => `<td>${esc(CAT_JP[i.cat])}${i.sub ? ' / ' + esc(i.sub) : ''}</td>`).join('')}</tr>
-          <tr><th>ベース / セット</th>${items.map(i => `<td>${esc(i.setName || i.base || '—')}</td>`).join('')}</tr>
-          <tr><th>重量 / 属性</th>${items.map(i => `<td>${esc([i.weight, i.element].filter(Boolean).join(' / ') || '—')}</td>`).join('')}</tr>
-          <tr><th>DPS</th>${items.map(i => {
-            const best = maxDps > 0 && i.dpsNum === maxDps;
-            return `<td class="${best ? 'cmp-best' : ''}">${esc(i.dps && i.dps !== '-' ? i.dps : '—')}${best ? ' 👑' : ''}</td>`;
-          }).join('')}</tr>
-          <tr><th>コンボ / 発動</th>${items.map(i => `<td>${esc(i.combo || i.trigger || '—')}</td>`).join('')}</tr>
-          <tr><th>CD / ソウル</th>${items.map(i => {
-            const cdB = minCd < 999999 && i.cdNum === minCd;
-            const slB = minSoul < 999999 && i.soulNum === minSoul;
-            const parts = [];
-            if (i.cd) parts.push(`<span class="${cdB ? 'cmp-best' : ''}">CD ${esc(i.cd)}</span>`);
-            if (i.soul) parts.push(`<span class="${slB ? 'cmp-best' : ''}">ソウル ${esc(i.soul)}</span>`);
-            return `<td>${parts.length ? parts.join(' / ') : '—'}</td>`;
-          }).join('')}</tr>
-          <tr><th>評価</th>${items.map(i => `<td>${i.rec ? '★ ' : ''}${i.am ? esc(i.am) : ''}${!i.rec && !i.am ? '—' : ''}</td>`).join('')}</tr>
-          <tr><th>効果・特徴</th>${items.map(i => `<td style="font-size:0.78rem;color:var(--text-sub);">${esc(i.effect || '—')}</td>`).join('')}</tr>
-          <tr><th>主な入手先</th>${items.map(i => `<td style="font-size:0.76rem;color:var(--text-sub);">${esc(i.source || '—')}</td>`).join('')}</tr>
-        </tbody>
-      </table>
-    </div>
-  `;
+
+  function renderCompareInner() {
+    const dpsVals = items.map(i => (typeof i.dpsNum === 'number' && i.dpsNum > 0 ? i.dpsNum : -1));
+    const maxBaseDps = Math.max(...dpsVals);
+    const hasDps = maxBaseDps > 0;
+
+    const scaledVals = items.map(i =>
+      typeof i.dpsNum === 'number' && i.dpsNum > 0
+        ? calcScaledDps(i.dpsNum, comparePowers[i.id])
+        : -1
+    );
+    const maxScaledDps = Math.max(...scaledVals);
+    const validScaled = items
+      .map((it, idx) => ({ it, val: scaledVals[idx], base: dpsVals[idx], pwr: comparePowers[it.id] }))
+      .filter(x => x.val > 0)
+      .sort((a, b) => b.val - a.val);
+
+    let verdictHtml = '';
+    if (validScaled.length >= 2) {
+      const top = validScaled[0];
+      const runner = validScaled[1];
+      const diffPct = runner.val > 0 ? ((top.val - runner.val) / runner.val * 100) : 0;
+      verdictHtml = `<span>👑 現在のパワー設定では <strong>${esc(top.it.name)} (Lv.${top.pwr})</strong> が <strong>+${diffPct.toFixed(1)}%</strong> 有利です。</span>`;
+      if (runner.base > top.base) {
+        const breakEven = Math.ceil(1 + ((top.val / runner.base) - 1) / 0.05);
+        if (breakEven > runner.pwr && breakEven <= 200) {
+          verdictHtml += `<br><span style="color:var(--gold-bright);">💡 <strong>${esc(runner.it.name)}</strong> は基礎DPSが高いため、パワー <strong>${breakEven} 以上</strong>に上げると逆転します！</span>`;
+        }
+      }
+    }
+
+    const cdVals = items.map(i => (typeof i.cdNum === 'number' ? i.cdNum : 999999));
+    const minCd = Math.min(...cdVals);
+    const soulVals = items.map(i => (typeof i.soulNum === 'number' ? i.soulNum : 999999));
+    const minSoul = Math.min(...soulVals);
+
+    body.innerHTML = `
+      <button class="modal-close" type="button" id="modalCloseBtn" aria-label="閉じる">✕</button>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding-right:38px;">
+        <h2 class="modal-title" id="modalTitle" style="margin:0;">⚔ 装備 VS 比較</h2>
+        <button type="button" class="cmp-sync-btn" id="btnSyncPower">⚡ 最高パワーに揃える</button>
+      </div>
+      ${verdictHtml ? `<div class="cmp-verdict">${verdictHtml}</div>` : ''}
+      <div style="overflow-x:auto;">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th></th>
+              ${items.map(it => `<td><div class="cmp-head-cell">
+                <img src="${it.img}" alt="" class="${it.imgKind === 'pixel' ? 'pixel' : ''}">
+                <strong>${esc(it.name)}</strong>
+                ${rarityBadge(it)}
+                <div class="cmp-pwr-wrap">
+                  <button type="button" class="cmp-step-btn" data-pwr-step="-5" data-pwr-id="${it.id}">-5</button>
+                  <input type="number" class="cmp-pwr-input" min="1" max="200" step="1" value="${comparePowers[it.id]}" data-pwr-input="${it.id}" aria-label="${esc(it.name)}のパワー">
+                  <button type="button" class="cmp-step-btn" data-pwr-step="5" data-pwr-id="${it.id}">+5</button>
+                </div>
+              </div></td>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${hasDps ? `
+            <tr><th>推定DPS<br><span style="font-size:0.65rem;font-weight:600;">(パワー反映)</span></th>${items.map((i, idx) => {
+              const sv = scaledVals[idx];
+              if (sv <= 0) return `<td>—</td>`;
+              const best = sv === maxScaledDps && validScaled.length >= 2 && sv > validScaled[1].val;
+              const tie = sv === maxScaledDps && validScaled.length >= 2 && sv === validScaled[1].val;
+              return `<td class="${best || tie ? 'cmp-best' : ''}" style="font-size:0.94rem;">${sv.toFixed(1)}${best ? ' 👑' : tie ? ' (=)' : ''}</td>`;
+            }).join('')}</tr>
+            <tr><th>基礎DPS<br><span style="font-size:0.65rem;font-weight:600;">(同パワー時)</span></th>${items.map(i => {
+              const best = maxBaseDps > 0 && i.dpsNum === maxBaseDps;
+              return `<td class="${best ? 'cmp-best' : ''}">${esc(i.dps && i.dps !== '-' ? i.dps : '—')}${best ? ' ★' : ''}</td>`;
+            }).join('')}</tr>
+            ` : ''}
+            <tr><th>分類</th>${items.map(i => `<td>${esc(CAT_JP[i.cat])}${i.sub ? ' / ' + esc(i.sub) : ''}</td>`).join('')}</tr>
+            <tr><th>ベース / セット</th>${items.map(i => `<td>${esc(i.setName || i.base || '—')}</td>`).join('')}</tr>
+            <tr><th>重量 / 属性</th>${items.map(i => `<td>${esc([i.weight, i.element].filter(Boolean).join(' / ') || '—')}</td>`).join('')}</tr>
+            <tr><th>コンボ / 発動</th>${items.map(i => `<td>${esc(i.combo || i.trigger || '—')}</td>`).join('')}</tr>
+            <tr><th>CD / ソウル</th>${items.map(i => {
+              const cdB = minCd < 999999 && i.cdNum === minCd;
+              const slB = minSoul < 999999 && i.soulNum === minSoul;
+              const parts = [];
+              if (i.cd) parts.push(`<span class="${cdB ? 'cmp-best' : ''}">CD ${esc(i.cd)}</span>`);
+              if (i.soul) parts.push(`<span class="${slB ? 'cmp-best' : ''}">ソウル ${esc(i.soul)}</span>`);
+              return `<td>${parts.length ? parts.join(' / ') : '—'}</td>`;
+            }).join('')}</tr>
+            <tr><th>評価</th>${items.map(i => `<td>${i.rec ? '★ ' : ''}${i.am ? esc(i.am) : ''}${!i.rec && !i.am ? '—' : ''}</td>`).join('')}</tr>
+            <tr><th>効果・特徴</th>${items.map(i => `<td style="font-size:0.78rem;color:var(--text-sub);">${esc(i.effect || '—')}</td>`).join('')}</tr>
+            <tr><th>主な入手先</th>${items.map(i => `<td style="font-size:0.76rem;color:var(--text-sub);">${esc(i.source || '—')}</td>`).join('')}</tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cmp-formula-note">
+        ※ 推定式: <code>基礎DPS × (1 + 0.05 × (パワー − 1))</code>（英語圏解析:
+        <a href="https://www.nexusmods.com/minecraftdungeons2/mods/30" target="_blank" rel="noopener noreferrer">Nexus Mods</a> /
+        <a href="https://mobalytics.gg/gamebase/guides/minecraft-dungeons-2-secret-stats-breakdown" target="_blank" rel="noopener noreferrer">Mobalytics</a>）。
+        固有効果・エンチャント・エリアレベル補正（最大1.75x）は含まれない目安値です。
+      </p>
+    `;
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+    document.getElementById('btnSyncPower').addEventListener('click', () => {
+      const maxP = Math.max(...items.map(it => comparePowers[it.id]));
+      items.forEach(it => { comparePowers[it.id] = maxP; });
+      renderCompareInner();
+      showToast(`全員をパワー ${maxP} に揃えました`);
+    });
+    body.querySelectorAll('[data-pwr-input]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        comparePowers[inp.dataset.pwrInput] = clampPower(inp.value);
+        renderCompareInner();
+      });
+    });
+    body.querySelectorAll('[data-pwr-step]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.pwrId;
+        comparePowers[id] = clampPower((comparePowers[id] || 100) + Number(btn.dataset.pwrStep));
+        renderCompareInner();
+      });
+    });
+  }
+
+  renderCompareInner();
   document.getElementById('modalBackdrop').classList.add('open');
-  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
 }
 
 function renderBuilds() {
