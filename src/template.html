@@ -552,6 +552,8 @@
     padding: 13px;
     cursor: pointer;
     overflow: hidden;
+    content-visibility: auto;
+    contain-intrinsic-size: 210px;
     transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
   }
   .card::after {
@@ -657,8 +659,41 @@
     background: radial-gradient(circle at center, rgba(251,113,133,0.3) 0%, #1b111c 100%);
     border-color: rgba(251, 113, 133, 0.45);
   }
-  .sprite-box img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45)); }
+  .sprite-box img { width: 100%; height: 100%; object-fit: contain; }
   .sprite-box img.pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+  .load-more-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+  }
+  .load-more-btn {
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 1px solid var(--emerald);
+    background: var(--emerald-bg);
+    color: var(--emerald-bright);
+    font-size: 0.86rem;
+    font-weight: 800;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+  .load-more-btn:hover { transform: translateY(-1px); box-shadow: 0 0 18px rgba(52, 211, 153, 0.25); }
+  .load-all-btn {
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: rgba(255,255,255,0.04);
+    color: var(--text-sub);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .load-all-btn:hover { color: var(--text); border-color: var(--text-sub); }
 
   .card-titles { min-width: 0; flex: 1; padding-right: 4px; }
   .card.is-owned .card-titles { padding-right: 34px; }
@@ -1415,6 +1450,8 @@ function saveOwned() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...ownedSet])); } catch (e) {}
 }
 
+const PAGE_SIZE = 24;
+
 let state = {
   cat: 'all',
   q: '',
@@ -1425,8 +1462,21 @@ let state = {
   ownedFilter: 'all', // all | owned | unowned
   sort: 'default',
   view: 'grid',
-  drawerOpen: false
+  drawerOpen: false,
+  renderLimit: PAGE_SIZE
 };
+
+ITEMS.forEach(it => {
+  it._hay = [
+    it.name, it.en, it.sub, it.base, it.setName, it.weight,
+    it.archetype, it.element, it.trigger, it.effect, it.ranks,
+    it.source, it.rarity,
+    it.cat === 'weapon' ? '武器' :
+    it.cat === 'armor' ? '防具' :
+    it.cat === 'artifact' ? 'アーティファクト' :
+    it.cat === 'talisman' ? 'タリスマン' : 'エンチャント本'
+  ].filter(Boolean).join(' ').toLowerCase();
+});
 
 let currentFilteredIds = [];
 let activeModalItemId = null;
@@ -1514,6 +1564,7 @@ function renderTabs() {
     btn.addEventListener('click', () => {
       state.cat = btn.dataset.cat;
       state.sub = '';
+      state.renderLimit = PAGE_SIZE;
       renderSubOptions();
       render();
     });
@@ -1565,6 +1616,7 @@ function updateProgress() {
     btn.addEventListener('click', () => {
       state.cat = btn.dataset.jumpCat;
       state.sub = '';
+      state.renderLimit = PAGE_SIZE;
       renderSubOptions();
       render();
       document.getElementById('catTabs').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1641,12 +1693,7 @@ function getFiltered() {
     if (state.ownedFilter === 'owned' && !ownedSet.has(it.id)) return false;
     if (state.ownedFilter === 'unowned' && ownedSet.has(it.id)) return false;
     if (q) {
-      const hay = [
-        it.name, it.en, it.sub, it.base, it.setName, it.weight,
-        it.archetype, it.element, it.trigger, it.effect, it.ranks,
-        it.source, it.rarity, CAT_JP[it.cat]
-      ].filter(Boolean).join(' ').toLowerCase();
-      if (!hay.includes(q)) return false;
+      if (!it._hay.includes(q)) return false;
     }
     return true;
   });
@@ -1880,7 +1927,12 @@ function render() {
 
   const list = getFiltered();
   currentFilteredIds = list.map(x => x.id);
-  document.getElementById('resultCount').textContent = `表示中: ${list.length} / ${ITEMS.length}件`;
+  const visible = list.slice(0, state.renderLimit);
+  const remaining = list.length - visible.length;
+  document.getElementById('resultCount').textContent =
+    remaining > 0
+      ? `表示中: ${visible.length} / ${list.length}件（全${ITEMS.length}件）`
+      : `表示中: ${list.length} / ${ITEMS.length}件`;
   const main = document.getElementById('content');
 
   if (!list.length) {
@@ -1888,15 +1940,16 @@ function render() {
     return;
   }
 
+  let bodyHtml = '';
   if (state.view === 'grid') {
-    main.innerHTML = `<div class="grid">` + list.map(it => {
+    bodyHtml = `<div class="grid">` + visible.map(it => {
       const owned = ownedSet.has(it.id);
       const cmp = compareIds.includes(it.id);
       return `
         <article class="card ${cardBorderClass(it)} ${owned ? 'is-owned' : ''} ${cmp ? 'is-compared' : ''}" data-id="${it.id}">
           ${owned ? `<span class="owned-ribbon">GET</span>` : ''}
           <div class="card-head">
-            <div class="sprite-box"><img src="${it.img}" alt="${esc(it.name)}" class="${it.imgKind === 'pixel' ? 'pixel' : ''}" loading="lazy"></div>
+            <div class="sprite-box"><img src="${it.img}" alt="${esc(it.name)}" class="${it.imgKind === 'pixel' ? 'pixel' : ''}" decoding="async"></div>
             <div class="card-titles">
               <h3 class="card-name">${esc(it.name)}</h3>
               <p class="card-en" title="${esc(it.en)}">${esc(it.en)}</p>
@@ -1919,11 +1972,11 @@ function render() {
         </article>`;
     }).join('') + `</div>`;
   } else {
-    main.innerHTML = `<div class="table-wrap"><table>
+    bodyHtml = `<div class="table-wrap"><table>
       <thead><tr>
         <th></th><th>名前 / 英語名</th><th>分類</th><th>レア度</th><th>評価</th><th>主要スペック</th><th>効果・特徴</th><th>比較</th><th>所持</th>
       </tr></thead>
-      <tbody>` + list.map(it => {
+      <tbody>` + visible.map(it => {
       const owned = ownedSet.has(it.id);
       const cmp = compareIds.includes(it.id);
       const spec = it.cat === 'weapon' ? [it.weight, it.combo, it.dps && it.dps !== '-' ? 'DPS ' + it.dps : ''].filter(Boolean).join(' / ')
@@ -1931,7 +1984,7 @@ function render() {
         : it.cat === 'armor' ? [it.setName, it.weight].filter(Boolean).join(' / ')
         : it.cat === 'enchantment' ? it.trigger : it.sub;
       return `<tr data-id="${it.id}">
-        <td><img src="${it.img}" alt="" class="tbl-img ${it.imgKind === 'pixel' ? 'pixel' : ''}" loading="lazy"></td>
+        <td><img src="${it.img}" alt="" class="tbl-img ${it.imgKind === 'pixel' ? 'pixel' : ''}" decoding="async"></td>
         <td><strong>${esc(it.name)}</strong><br><span style="font-size:0.72rem;color:var(--text-muted)">${esc(it.en)}</span></td>
         <td style="white-space:nowrap">${esc(CAT_JP[it.cat])}<br><span style="font-size:0.72rem;color:var(--text-muted)">${esc(it.sub)}</span></td>
         <td style="white-space:nowrap">${rarityBadge(it)}</td>
@@ -1944,21 +1997,15 @@ function render() {
     }).join('') + `</tbody></table></div>`;
   }
 
-  main.querySelectorAll('[data-toggle-id]').forEach(btn => {
-    btn.addEventListener('click', e => {
-      e.stopPropagation();
-      toggleOwned(btn.dataset.toggleId, e);
-    });
-  });
-  main.querySelectorAll('[data-cmp-id]').forEach(btn => {
-    btn.addEventListener('click', e => {
-      e.stopPropagation();
-      toggleCompare(btn.dataset.cmpId);
-    });
-  });
-  main.querySelectorAll('[data-id]').forEach(el => {
-    el.addEventListener('click', () => openModal(el.dataset.id));
-  });
+  if (remaining > 0) {
+    const nextBatch = Math.min(PAGE_SIZE, remaining);
+    bodyHtml += `<div class="load-more-bar">
+      <button type="button" class="load-more-btn" id="btnLoadMore">さらに ${nextBatch} 件表示（残り ${remaining} 件）</button>
+      <button type="button" class="load-all-btn" id="btnLoadAll">すべて表示</button>
+    </div>`;
+  }
+
+  main.innerHTML = bodyHtml;
 }
 
 function openModal(id) {
@@ -2077,32 +2124,68 @@ document.getElementById('modalBackdrop').addEventListener('click', e => {
   if (e.target.id === 'modalBackdrop') closeModal();
 });
 
+document.getElementById('content').addEventListener('click', e => {
+  const toggleBtn = e.target.closest('[data-toggle-id]');
+  if (toggleBtn) {
+    e.stopPropagation();
+    toggleOwned(toggleBtn.dataset.toggleId, e);
+    return;
+  }
+  const cmpBtn = e.target.closest('[data-cmp-id]');
+  if (cmpBtn) {
+    e.stopPropagation();
+    toggleCompare(cmpBtn.dataset.cmpId);
+    return;
+  }
+  if (e.target.closest('#btnLoadMore')) {
+    state.renderLimit += PAGE_SIZE;
+    render();
+    return;
+  }
+  if (e.target.closest('#btnLoadAll')) {
+    state.renderLimit = ITEMS.length;
+    render();
+    return;
+  }
+  const itemEl = e.target.closest('[data-id]');
+  if (itemEl) {
+    openModal(itemEl.dataset.id);
+  }
+});
+
 const searchInput = document.getElementById('searchInput');
 const searchClear = document.getElementById('searchClear');
+let searchTimer = null;
 searchInput.addEventListener('input', () => {
   state.q = searchInput.value;
+  state.renderLimit = PAGE_SIZE;
   searchClear.style.display = state.q ? 'flex' : 'none';
-  render();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(render, 80);
 });
 searchClear.addEventListener('click', () => {
+  clearTimeout(searchTimer);
   searchInput.value = '';
   state.q = '';
+  state.renderLimit = PAGE_SIZE;
   searchClear.style.display = 'none';
   searchInput.focus();
   render();
 });
 
-document.getElementById('subFilter').addEventListener('change', e => { state.sub = e.target.value; render(); });
-document.getElementById('rarityFilter').addEventListener('change', e => { state.rarity = e.target.value; render(); });
-document.getElementById('sortSelect').addEventListener('change', e => { state.sort = e.target.value; render(); });
+document.getElementById('subFilter').addEventListener('change', e => { state.sub = e.target.value; state.renderLimit = PAGE_SIZE; render(); });
+document.getElementById('rarityFilter').addEventListener('change', e => { state.rarity = e.target.value; state.renderLimit = PAGE_SIZE; render(); });
+document.getElementById('sortSelect').addEventListener('change', e => { state.sort = e.target.value; state.renderLimit = PAGE_SIZE; render(); });
 
 document.getElementById('btnStar').addEventListener('click', e => {
   state.starOnly = !state.starOnly;
+  state.renderLimit = PAGE_SIZE;
   e.currentTarget.classList.toggle('active-gold', state.starOnly);
   render();
 });
 document.getElementById('btnAM').addEventListener('click', e => {
   state.amOnly = !state.amOnly;
+  state.renderLimit = PAGE_SIZE;
   e.currentTarget.classList.toggle('active-amethyst', state.amOnly);
   render();
 });
@@ -2110,6 +2193,7 @@ document.getElementById('btnOwnedFilter').addEventListener('click', e => {
   const order = ['all', 'owned', 'unowned'];
   const labels = { all: '所持: すべて', owned: '所持: 所持済', unowned: '所持: 未所持' };
   state.ownedFilter = order[(order.indexOf(state.ownedFilter) + 1) % order.length];
+  state.renderLimit = PAGE_SIZE;
   e.currentTarget.textContent = labels[state.ownedFilter];
   e.currentTarget.classList.toggle('active-emerald', state.ownedFilter !== 'all');
   render();
@@ -2119,8 +2203,10 @@ document.getElementById('btnFilterDrawer').addEventListener('click', () => {
   document.getElementById('filterAdvanced').classList.toggle('open', state.drawerOpen);
 });
 document.getElementById('btnResetFilters').addEventListener('click', () => {
+  clearTimeout(searchTimer);
   state.q = ''; state.sub = ''; state.rarity = ''; state.starOnly = false;
   state.amOnly = false; state.ownedFilter = 'all'; state.sort = 'default';
+  state.renderLimit = PAGE_SIZE;
   searchInput.value = ''; searchClear.style.display = 'none';
   document.getElementById('subFilter').value = '';
   document.getElementById('rarityFilter').value = '';
