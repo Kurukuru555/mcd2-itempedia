@@ -347,6 +347,62 @@
     color: var(--gold-bright);
     box-shadow: 0 0 16px rgba(251, 191, 36, 0.24);
   }
+  .tab[data-cat="keep"].active {
+    background: linear-gradient(135deg, rgba(251, 113, 133, 0.24), rgba(251, 191, 36, 0.18));
+    border-color: var(--rose);
+    color: #fecdd3;
+    box-shadow: 0 0 16px rgba(251, 113, 133, 0.24);
+  }
+  .badge-core {
+    background: linear-gradient(135deg, rgba(251, 113, 133, 0.22), rgba(251, 191, 36, 0.18));
+    color: #fde68a;
+    border: 1px solid rgba(251, 146, 60, 0.55);
+  }
+  .keep-wrap { display: flex; flex-direction: column; gap: 18px; }
+  .keep-banner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 15px 18px; border-radius: 16px;
+    background: radial-gradient(circle at 10% 10%, rgba(251,113,133,0.14), transparent 55%), linear-gradient(145deg, #1b1826, #111624);
+    border: 1px solid rgba(251, 113, 133, 0.35);
+  }
+  .keep-banner h2 { margin: 0 0 3px; font-size: 1.08rem; font-weight: 900; color: #fecdd3; }
+  .keep-banner p { margin: 0; font-size: 0.8rem; color: var(--text-sub); }
+  .keep-sec-title {
+    margin: 0 0 10px; font-size: 0.96rem; font-weight: 900; color: var(--gold-bright);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .keep-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px;
+  }
+  .keep-card {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 14px; cursor: pointer;
+    background: linear-gradient(165deg, #1a2033 0%, #111624 100%);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .keep-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+  .keep-card.is-owned { border-color: rgba(52, 211, 153, 0.55); box-shadow: inset 0 0 0 1px rgba(52,211,153,0.22); }
+  .keep-card img { width: 44px; height: 44px; flex: 0 0 44px; object-fit: contain; border-radius: 9px; background: rgba(0,0,0,0.35); padding: 4px; border: 1px solid rgba(255,255,255,0.08); }
+  .keep-card img.pixel { image-rendering: pixelated; }
+  .keep-meta { min-width: 0; flex: 1; }
+  .keep-name { font-size: 0.88rem; font-weight: 800; line-height: 1.25; }
+  .keep-note { font-size: 0.72rem; color: var(--text-sub); margin-top: 2px; line-height: 1.35; }
+  .keep-cat-list { display: flex; flex-direction: column; gap: 10px; }
+  .keep-cat-row {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+  }
+  .keep-cat-row h4 { margin: 0 0 8px; font-size: 0.82rem; font-weight: 800; color: var(--cyan); }
+  .keep-guide-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;
+  }
+  .keep-guide-card {
+    border-radius: 14px; padding: 14px 16px; border: 1px solid var(--border); background: var(--bg-elev);
+  }
+  .keep-guide-card.save { border-color: rgba(52, 211, 153, 0.45); background: rgba(16, 36, 32, 0.42); }
+  .keep-guide-card.salvage { border-color: rgba(251, 146, 60, 0.4); background: rgba(38, 24, 18, 0.42); }
+  .keep-guide-card h4 { margin: 0 0 6px; font-size: 0.9rem; font-weight: 900; }
+  .keep-guide-card p { margin: 0; font-size: 0.8rem; color: var(--text-sub); line-height: 1.6; }
   .tab .cnt {
     font-size: 0.72rem;
     padding: 1px 6px;
@@ -1489,8 +1545,49 @@ const CATS = [
   { id: 'artifact', label: 'アーティファクト' },
   { id: 'talisman', label: 'タリスマン' },
   { id: 'enchantment', label: 'エンチャント本' },
-  { id: 'builds', label: '最強ビルド' }
+  { id: 'builds', label: '最強ビルド' },
+  { id: 'keep', label: '🔒 キープ' }
 ];
+
+const BUILD_COUNT_BY_NAME = new Map();
+BUILDS.forEach(b => {
+  const seen = new Set();
+  ['weapon1', 'weapon2', 'artifacts', 'head', 'chest', 'legs', 'feet', 'talismans'].forEach(k => {
+    const raw = b[k] || '';
+    raw.split(/\s*\/\s*/).forEach(n => {
+      const name = n.trim();
+      if (name && ITEM_BY_NAME.has(name)) seen.add(name);
+    });
+  });
+  seen.forEach(name => BUILD_COUNT_BY_NAME.set(name, (BUILD_COUNT_BY_NAME.get(name) || 0) + 1));
+});
+
+const KEEP_CORE_NOTES = {
+  '戦士のフルート': '一定時間確定クリティカル',
+  'クロースレンジャー': '至近距離の遠距離ダメージ+100%',
+  '戦いの旗': '範囲内の攻撃ダメージ増加',
+  '戦士のドラム': '一時的に会心ダメージ増加',
+  'ツイステッド・ウォーデンの目隠し': '近接武器クリティカルダメージ+45%',
+  '夢の主のカバー': '一次ターゲットへの近接ダメージ+40%',
+  'ダブルクロッサー': 'ロール後の次の攻撃ダメージ50%増幅',
+  'モナークの冠': '80%で戦利品が追加ドロップ（周回用）',
+  'オラクルサンダル': '5%で上位レア度の戦利品ドロップ（周回用）',
+  'モナークの爪': '状態異常の敵へのダメージ+50%',
+  '怒れるシフターのスラックス': '良い状態効果の持続時間+20%',
+  '悪党のブレザー': '回避弓・周回ビルドで採用',
+  'グラインドストーン': '武器バフ・継続ダメージ強化',
+  'エンダーフォグ': '一時的に隠密状態'
+};
+
+const KEEP_GROUPS = [
+  { title: '⚔ 近接武器（確保したいユニーク／主力）', names: ['ヴェノムファング', 'ハートブレイカー', 'プライム・エンチャンターのガントレット', 'エメラルドハンマー', 'ラスカルレイザー', 'オーサムアックス'] },
+  { title: '🏹 遠距離武器', names: ['ハープクロスボウ', 'クロースレンジャー', 'ダブルクロッサー'] },
+  { title: '🛡 防具（核装備以外の★◎主力）', names: ['夢の主のスリッパ', '賢人のベルト', '悪党の頭巾', '悪党のスニーカー', 'ソウルコラプターサッシュ', '木の妖精のレギンス'] },
+  { title: '✨ アーティファクト（核装備以外の★◎主力）', names: ['ファイティングファンガス', 'パワーシェイカー', '魔除けのチャイム'] },
+  { title: '🔮 タリスマン（隠し・クエスト品は基本全キープ推奨）', names: ['倹約家のペンダント', 'ツイステッドな歯', '蜜蝋の紋章', 'アイアンフィスト', 'スプラウトの触手', 'アメジストのレンズ', 'アルマジロのお守り', '美味しい骨', '熟練の眼'] }
+];
+
+const KEEP_ENCH_NAMES = ['タンブルショット', '会心の矢筒', 'ヘルスシナジー', 'バディブリュー'];
 
 const CAT_SHORT = {
   weapon: '武器', armor: '防具', artifact: 'AF', talisman: 'タリス', enchantment: 'エンチャ'
@@ -1545,6 +1642,7 @@ function spawnBurst(x, y) {
 function catCount(id) {
   if (id === 'all') return ITEMS.length;
   if (id === 'builds') return BUILDS.length;
+  if (id === 'keep') return [...BUILD_COUNT_BY_NAME.values()].filter(c => c >= 2).length;
   return ITEMS.filter(x => x.cat === id).length;
 }
 
@@ -1913,15 +2011,101 @@ function renderBuilds() {
   });
 }
 
+function renderKeep() {
+  const coreList = [...BUILD_COUNT_BY_NAME.entries()]
+    .filter(([, c]) => c >= 2)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, c]) => ({ it: ITEM_BY_NAME.get(name), count: c }))
+    .filter(x => x.it);
+
+  const ownedCore = coreList.filter(x => ownedSet.has(x.it.id)).length;
+  document.getElementById('resultCount').textContent = `最優先キープ: ${ownedCore} / ${coreList.length}件 所持`;
+
+  const main = document.getElementById('content');
+  function miniChip(name) {
+    const it = ITEM_BY_NAME.get(name);
+    if (!it) return `<span class="eq-chip no-link">${esc(name)}</span>`;
+    const ow = ownedSet.has(it.id);
+    const bc = BUILD_COUNT_BY_NAME.get(name) || 0;
+    return `<button type="button" class="eq-chip ${ow ? 'owned' : ''}" data-id="${it.id}">` +
+      `<img src="${it.img}" alt="" class="${it.imgKind === 'pixel' ? 'pixel' : ''}">${esc(name)}` +
+      `${bc >= 2 ? ` <span style="font-size:0.65rem;color:var(--gold-bright);font-weight:900;">${bc}/6</span>` : ''}` +
+      `${ow ? ' <span class="chip-chk">✓</span>' : ''}</button>`;
+  }
+
+  main.innerHTML = `<div class="keep-wrap">
+    <section class="keep-banner">
+      <div>
+        <h2>🔒 分解せずに残しておきたいアイテム</h2>
+        <p>reochin.com ★・AppMedia ◎ と最強ビルド採用数をもとに整理。核装備所持: <strong>${ownedCore} / ${coreList.length}件</strong></p>
+      </div>
+      <button type="button" class="btn-primary" id="btnFilterStarAM">★＋◎ のみで一覧表示</button>
+    </section>
+
+    <section>
+      <h3 class="keep-sec-title">👑 最優先キープ（複数ビルドで使い回す核装備）</h3>
+      <div class="keep-grid">
+        ${coreList.map(({ it, count }) => {
+          const ow = ownedSet.has(it.id);
+          const note = KEEP_CORE_NOTES[it.name] || it.effect || '';
+          return `<article class="keep-card ${ow ? 'is-owned' : ''}" data-id="${it.id}">
+            <img src="${it.img}" alt="${esc(it.name)}" class="${it.imgKind === 'pixel' ? 'pixel' : ''}" decoding="async">
+            <div class="keep-meta">
+              <div class="keep-name">${esc(it.name)}</div>
+              <div class="badges" style="margin-top:3px;">
+                <span class="badge badge-core">ビルド ${count}/6</span>
+                <span class="badge">${esc(CAT_JP[it.cat])}${it.sub ? '・' + esc(it.sub) : ''}</span>
+              </div>
+              <div class="keep-note">${esc(note)}</div>
+            </div>
+            <button type="button" class="own-btn ${ow ? 'owned' : ''}" data-toggle-id="${it.id}">${ow ? '✓ 済' : 'GET?'}</button>
+          </article>`;
+        }).join('')}
+      </div>
+    </section>
+
+    <section>
+      <h3 class="keep-sec-title">📦 カテゴリ別・確保しておきたいユニーク／主力</h3>
+      <div class="keep-cat-list">
+        ${KEEP_GROUPS.map(g => `<div class="keep-cat-row">
+          <h4>${esc(g.title)}</h4>
+          <div class="build-chips">${g.names.map(miniChip).join('')}</div>
+        </div>`).join('')}
+      </div>
+    </section>
+
+    <section>
+      <h3 class="keep-sec-title">🧹 整理（分解）の目安</h3>
+      <div class="keep-guide-grid">
+        <div class="keep-guide-card save">
+          <h4 style="color:var(--emerald-bright);">✓ 迷ったら残す</h4>
+          <p>上記リストに該当するもの、<strong>タリスマン（全種）</strong>、<strong>エンチャント本</strong>（消費されないライブラリ資産）。特に主力エンチャント：</p>
+          <div class="build-chips" style="margin-top:8px;">${KEEP_ENCH_NAMES.map(miniChip).join('')}</div>
+        </div>
+        <div class="keep-guide-card salvage">
+          <h4 style="color:var(--orange);">♻ 分解してOK</h4>
+          <p><strong>通常レアリティの武器・防具</strong>、および効果が被っている低パワーのユニーク（2本目以降）。<br>※ ただし<strong>ロール短縮やドロップ率アップ系</strong>は別ロール用にもう1点残すと便利です。</p>
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+
 function render() {
   renderTabs();
   updateFilterBadge();
   const isBuilds = state.cat === 'builds';
-  document.getElementById('quickPills').style.display = isBuilds ? 'none' : '';
-  document.getElementById('filterAdvanced').style.display = isBuilds ? 'none' : '';
+  const isKeep = state.cat === 'keep';
+  const hideFilters = isBuilds || isKeep;
+  document.getElementById('quickPills').style.display = hideFilters ? 'none' : '';
+  document.getElementById('filterAdvanced').style.display = hideFilters ? 'none' : '';
 
   if (isBuilds) {
     renderBuilds();
+    return;
+  }
+  if (isKeep) {
+    renderKeep();
     return;
   }
 
@@ -1957,6 +2141,7 @@ function render() {
                 ${rarityBadge(it)}
                 ${it.rec ? `<span class="badge badge-star">★</span>` : ''}
                 ${it.am ? `<span class="badge badge-am">${esc(it.am)}</span>` : ''}
+                ${(BUILD_COUNT_BY_NAME.get(it.name) || 0) >= 2 ? `<span class="badge badge-core">核 ${BUILD_COUNT_BY_NAME.get(it.name)}/6</span>` : ''}
               </div>
             </div>
           </div>
@@ -2045,6 +2230,7 @@ function openModal(id) {
           ${rarityBadge(it)}
           ${it.rec ? `<span class="badge badge-star">★ reochinおすすめ</span>` : ''}
           ${it.am ? `<span class="badge badge-am">AppMedia: ${esc(it.am)}</span>` : ''}
+          ${(BUILD_COUNT_BY_NAME.get(it.name) || 0) >= 2 ? `<span class="badge badge-core">🔒 最強ビルド ${BUILD_COUNT_BY_NAME.get(it.name)}/6 採用</span>` : ''}
         </div>
       </div>
     </div>
@@ -2144,6 +2330,18 @@ document.getElementById('content').addEventListener('click', e => {
   }
   if (e.target.closest('#btnLoadAll')) {
     state.renderLimit = ITEMS.length;
+    render();
+    return;
+  }
+  if (e.target.closest('#btnFilterStarAM')) {
+    state.cat = 'all';
+    state.sub = '';
+    state.starOnly = true;
+    state.amOnly = true;
+    state.renderLimit = PAGE_SIZE;
+    document.getElementById('btnStar').classList.add('active-gold');
+    document.getElementById('btnAM').classList.add('active-amethyst');
+    renderSubOptions();
     render();
     return;
   }
