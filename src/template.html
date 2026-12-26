@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マイクラダンジョンズ2 アイテム図鑑</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --bg-elev: #161a24;
+    --card: #1b202d;
+    --card-hover: #22293a;
+    --border: #2c3448;
+    --border-soft: #232a3b;
+    --text: #eef1f7;
+    --text-sub: #a3adc2;
+    --text-muted: #76819a;
+    --emerald: #34d399;
+    --emerald-bg: rgba(52, 211, 153, 0.14);
+    --gold: #fbbf24;
+    --gold-bg: rgba(251, 191, 36, 0.14);
+    --amethyst: #c084fc;
+    --amethyst-bg: rgba(192, 132, 252, 0.14);
+    --cyan: #38bdf8;
+    --cyan-bg: rgba(56, 189, 248, 0.14);
+    --rose: #fb7185;
+    --rose-bg: rgba(251, 113, 133, 0.14);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .container { max-width: 1280px; margin: 0 auto; padding: 16px 16px 56px; }
+
+  /* Header */
+  .hero {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 14px; padding: 18px 20px; margin-bottom: 14px;
+    background: linear-gradient(135deg, #1a2130 0%, #151926 55%, #1d1930 100%);
+    border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  .hero-title { margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: 0.01em; }
+  .hero-sub { margin: 3px 0 0; font-size: 0.84rem; color: var(--text-sub); }
+  .progress-box {
+    min-width: 240px; flex: 0 0 auto;
+    background: rgba(0,0,0,0.28); border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm); padding: 10px 14px;
+  }
+  .progress-top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 0.82rem; margin-bottom: 6px;
+  }
+  .progress-top strong { color: var(--emerald); font-size: 1rem; }
+  .progress-bar { height: 7px; background: #262e42; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #34d399); border-radius: 999px; transition: width 0.25s ease; }
+
+  /* Category tabs */
+  .tabs {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px;
+    scrollbar-width: thin;
+  }
+  .tab {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 13px; border-radius: 999px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    color: var(--text-sub); font-size: 0.86rem; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .tab:hover { background: var(--card-hover); color: var(--text); }
+  .tab.active { background: var(--emerald-bg); border-color: var(--emerald); color: var(--emerald); }
+  .tab .cnt {
+    font-size: 0.75rem; padding: 1px 6px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); color: inherit;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    display: flex; flex-direction: column; gap: 10px;
+    padding: 12px 14px; margin-bottom: 14px;
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  .toolbar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .search-wrap { position: relative; flex: 1 1 240px; min-width: 190px; }
+  .search-input {
+    width: 100%; padding: 9px 34px 9px 36px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 0.9rem; outline: none; transition: border-color 0.15s;
+  }
+  .search-input:focus { border-color: var(--emerald); }
+  .search-icon {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); font-size: 0.95rem; pointer-events: none;
+  }
+  .search-clear {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    background: transparent; border: none; color: var(--text-muted);
+    cursor: pointer; padding: 2px 6px; border-radius: 4px; font-size: 0.9rem;
+    display: none;
+  }
+  .search-clear:hover { color: var(--text); }
+  .ctrl-select {
+    padding: 8px 10px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 0.84rem; cursor: pointer;
+    min-height: 36px;
+  }
+  .toggle-btn {
+    padding: 7px 11px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 0.83rem; font-weight: 600;
+    color: var(--text-sub); cursor: pointer; transition: all 0.15s;
+    min-height: 36px;
+  }
+  .toggle-btn:hover { color: var(--text); border-color: #3d4864; }
+  .toggle-btn.active-gold { background: var(--gold-bg); border-color: var(--gold); color: var(--gold); }
+  .toggle-btn.active-amethyst { background: var(--amethyst-bg); border-color: var(--amethyst); color: var(--amethyst); }
+  .toggle-btn.active-emerald { background: var(--emerald-bg); border-color: var(--emerald); color: var(--emerald); }
+  .toolbar-meta {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; font-size: 0.8rem; color: var(--text-muted); padding-top: 2px;
+  }
+  .view-switch { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+  .view-switch button {
+    border: none; background: var(--bg); color: var(--text-sub);
+    padding: 5px 10px; font-size: 0.8rem; cursor: pointer;
+  }
+  .view-switch button.active { background: #28324a; color: var(--text); font-weight: 600; }
+  .util-btns { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+  .util-btn {
+    background: transparent; border: 1px solid var(--border); border-radius: 6px;
+    padding: 4px 9px; font-size: 0.76rem; color: var(--text-sub); cursor: pointer;
+  }
+  .util-btn:hover { color: var(--text); background: var(--card); }
+
+  /* Card Grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
+    gap: 11px;
+  }
+  .card {
+    display: flex; flex-direction: column; gap: 8px;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px; cursor: pointer; position: relative;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .card:hover { background: var(--card-hover); border-color: #465375; transform: translateY(-1px); }
+  .card.is-unique { border-left: 3px solid var(--gold); }
+  .card.is-dlc { border-left: 3px solid var(--cyan); }
+  .card.is-ench { border-left: 3px solid var(--amethyst); }
+  .card.is-owned { box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.35); }
+  .card-head { display: flex; gap: 11px; align-items: flex-start; }
+  .sprite-box {
+    width: 56px; height: 56px; flex: 0 0 56px;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, #293247 0%, #151923 100%);
+    border: 1px solid var(--border-soft); border-radius: 10px;
+    padding: 5px;
+  }
+  .sprite-box img { width: 100%; height: 100%; object-fit: contain; }
+  .sprite-box img.pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+  .card-titles { min-width: 0; flex: 1; }
+  .card-name {
+    font-size: 0.94rem; font-weight: 700; line-height: 1.28;
+    margin: 0 0 2px; word-break: break-word;
+  }
+  .card-en {
+    font-size: 0.74rem; color: var(--text-muted); margin: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .badge {
+    display: inline-flex; align-items: center;
+    font-size: 0.69rem; font-weight: 700; padding: 1px 6px; border-radius: 5px;
+    background: #283044; color: var(--text-sub);
+  }
+  .badge-unique { background: var(--gold-bg); color: var(--gold); }
+  .badge-dlc { background: var(--cyan-bg); color: var(--cyan); }
+  .badge-star { background: var(--gold-bg); color: var(--gold); border: 1px solid rgba(251,191,36,0.35); }
+  .badge-am { background: var(--amethyst-bg); color: var(--amethyst); border: 1px solid rgba(192,132,252,0.35); }
+  .badge-hidden { background: var(--rose-bg); color: var(--rose); }
+  .badge-ench { background: var(--amethyst-bg); color: var(--amethyst); }
+  .card-eff {
+    font-size: 0.78rem; color: var(--text-sub);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; min-height: 2.3em;
+  }
+  .card-stats {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    font-size: 0.73rem; color: #c7d0e4;
+  }
+  .stat-pill {
+    background: rgba(0,0,0,0.28); border: 1px solid var(--border-soft);
+    border-radius: 5px; padding: 1px 6px;
+  }
+  .card-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--border-soft);
+  }
+  .card-sub { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .own-btn {
+    flex: 0 0 auto; font-size: 0.74rem; font-weight: 700;
+    padding: 3px 10px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text-sub);
+    transition: all 0.15s;
+  }
+  .own-btn:hover { border-color: var(--emerald); color: var(--text); }
+  .own-btn.owned { background: var(--emerald-bg); border-color: var(--emerald); color: var(--emerald); }
+
+  /* Table View */
+  .table-wrap {
+    overflow-x: auto; background: var(--bg-elev);
+    border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 720px; }
+  th {
+    text-align: left; padding: 10px 10px; font-weight: 700;
+    color: var(--text-sub); background: #141824; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+  tbody tr { cursor: pointer; transition: background 0.12s; }
+  tbody tr:hover { background: var(--card-hover); }
+  .tbl-img { width: 32px; height: 32px; object-fit: contain; display: block; }
+  .tbl-img.pixel { image-rendering: pixelated; }
+
+  /* Builds Grid */
+  .builds-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px;
+  }
+  .build-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .build-title { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--gold); }
+  .build-note { margin: 0; font-size: 0.82rem; color: var(--text-sub); }
+  .build-slots { display: flex; flex-direction: column; gap: 6px; }
+  .build-slot { display: flex; gap: 8px; align-items: flex-start; font-size: 0.8rem; }
+  .build-slot-label { flex: 0 0 68px; color: var(--text-muted); font-weight: 600; padding-top: 3px; }
+  .build-chips { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; }
+  .eq-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #141823; border: 1px solid var(--border); border-radius: 7px;
+    padding: 3px 8px; font-size: 0.76rem; color: var(--text);
+    cursor: pointer; transition: border-color 0.15s, background 0.15s;
+  }
+  .eq-chip:hover { border-color: var(--emerald); background: #1e2638; }
+  .eq-chip img { width: 20px; height: 20px; object-fit: contain; }
+  .eq-chip img.pixel { image-rendering: pixelated; }
+  .eq-chip.no-link { cursor: default; color: var(--text-sub); }
+  .eq-chip.no-link:hover { border-color: var(--border); background: #141823; }
+
+  /* Empty state */
+  .empty {
+    text-align: center; padding: 48px 20px; color: var(--text-muted);
+    background: var(--bg-elev); border: 1px dashed var(--border); border-radius: var(--radius);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(5, 7, 12, 0.78); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto;
+    background: #181d2a; border: 1px solid var(--border); border-radius: 16px;
+    box-shadow: var(--shadow); padding: 20px; position: relative;
+  }
+  .modal-close {
+    position: absolute; right: 14px; top: 14px;
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text-sub);
+    font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .modal-close:hover { color: var(--text); border-color: var(--text-sub); }
+  .modal-head { display: flex; gap: 16px; align-items: center; margin-bottom: 14px; padding-right: 36px; }
+  .modal-sprite {
+    width: 88px; height: 88px; flex: 0 0 88px;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at center, #2d3752 0%, #131722 100%);
+    border: 1px solid var(--border); border-radius: 14px; padding: 8px;
+  }
+  .modal-sprite img { width: 100%; height: 100%; object-fit: contain; }
+  .modal-sprite img.pixel { image-rendering: pixelated; }
+  .modal-title { margin: 0; font-size: 1.25rem; font-weight: 800; line-height: 1.25; }
+  .modal-en { margin: 3px 0 6px; font-size: 0.85rem; color: var(--text-muted); }
+  .modal-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px; margin-bottom: 14px;
+  }
+  .kv {
+    background: rgba(0,0,0,0.28); border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm); padding: 8px 10px;
+  }
+  .kv-k { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 2px; }
+  .kv-v { font-size: 0.88rem; font-weight: 700; word-break: break-word; }
+  .modal-sec { margin-bottom: 12px; }
+  .modal-sec h4 { margin: 0 0 4px; font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .modal-sec p { margin: 0; font-size: 0.88rem; color: var(--text); white-space: pre-line; }
+  .modal-actions {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-soft);
+  }
+  .btn-primary {
+    padding: 9px 18px; border-radius: 999px; font-weight: 700; font-size: 0.88rem;
+    border: 1px solid var(--emerald); background: var(--emerald-bg); color: var(--emerald);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .btn-primary.owned { background: var(--emerald); color: #0b1612; }
+  .btn-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 600;
+    border: 1px solid var(--border); background: var(--bg); color: var(--cyan);
+  }
+  .btn-link:hover { border-color: var(--cyan); text-decoration: none; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: #232b3f; color: var(--text); border: 1px solid var(--emerald);
+    border-radius: 999px; padding: 8px 18px; font-size: 0.84rem; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 200;
+    box-shadow: var(--shadow);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Footer Notes */
+  .footnote {
+    margin-top: 24px; padding: 14px 16px;
+    background: var(--bg-elev); border: 1px solid var(--border-soft); border-radius: var(--radius);
+    font-size: 0.78rem; color: var(--text-muted); line-height: 1.65;
+  }
+  .footnote strong { color: var(--text-sub); }
+  .hidden-input { display: none; }
+
+  @media (max-width: 640px) {
+    .hero { padding: 14px; }
+    .progress-box { width: 100%; }
+    .grid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 9px; }
+    .card { padding: 10px; }
+    .sprite-box { width: 46px; height: 46px; flex-basis: 46px; }
+    .builds-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <div>
+      <h1 class="hero-title">マイクラダンジョンズ2 アイテム図鑑</h1>
+      <p class="hero-sub">全361種（武器90・防具168・アーティファクト43・タリスマン28・エンチャント本32）＋最強ビルド6種｜Wiki公式画像収録</p>
+    </div>
+    <div class="progress-box">
+      <div class="progress-top">
+        <span>所持進捗（自動保存）</span>
+        <strong id="progressText">0 / 361 (0.0%)</strong>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="catTabs" aria-label="カテゴリ"></nav>
+
+  <section class="toolbar" id="filterBar">
+    <div class="toolbar-row">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" class="search-input" type="text" placeholder="日本語名・英語名・効果・入手先・属性で検索…（ / キー）" autocomplete="off">
+        <button id="searchClear" class="search-clear" type="button" title="検索をクリア">✕</button>
+      </div>
+      <select id="subFilter" class="ctrl-select" aria-label="部位・区分"></select>
+      <select id="rarityFilter" class="ctrl-select" aria-label="レア度・DLC">
+        <option value="">すべてのレア度</option>
+        <option value="ユニーク">ユニーク（本編）</option>
+        <option value="ユニーク(DLC)">ユニーク(DLC)</option>
+        <option value="通常">通常</option>
+        <option value="通常(DLC)">通常(DLC)</option>
+        <option value="DLC">DLCのみ（全般）</option>
+        <option value="隠し">隠し（タリスマン）</option>
+      </select>
+      <select id="sortSelect" class="ctrl-select" aria-label="並び替え">
+        <option value="default">おすすめ・標準順</option>
+        <option value="name">名前順（あいうえお）</option>
+        <option value="en">英語名順（A-Z）</option>
+        <option value="dps">DPSが高い順（武器）</option>
+        <option value="cd">CDが短い順（AF）</option>
+        <option value="soul">ソウル消費が少ない順（AF）</option>
+      </select>
+    </div>
+    <div class="toolbar-row">
+      <button id="btnStar" class="toggle-btn" type="button">★ reochinおすすめ</button>
+      <button id="btnAM" class="toggle-btn" type="button">◎ AppMedia高評価</button>
+      <button id="btnOwnedFilter" class="toggle-btn" type="button">所持フィルタ: すべて</button>
+      <button id="btnResetFilters" class="util-btn" type="button">条件リセット</button>
+    </div>
+    <div class="toolbar-meta">
+      <span id="resultCount">表示中: 0件</span>
+      <div class="toolbar-row" style="gap:10px;">
+        <div class="util-btns">
+          <button id="btnExport" class="util-btn" type="button">所持データを書き出し</button>
+          <button id="btnImport" class="util-btn" type="button">読み込み</button>
+          <input id="importFile" class="hidden-input" type="file" accept="application/json">
+        </div>
+        <div class="view-switch">
+          <button id="btnViewGrid" class="active" type="button">カード</button>
+          <button id="btnViewTable" type="button">表</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="content"></main>
+
+  <footer class="footnote">
+    <strong>集計外・補足データ（Minecraft Wiki / MetaBot.GG 照合済）：</strong><br>
+    ・入手不可武器（2種）：<code>Twinblade</code> / <code>Tornado Blade</code><br>
+    ・ユニーク固有エンチャント（本のドロップなし・2種）：霊血ブラスト（<code>Ichor Blast</code> / スペクトラルスピア固有）、プライムエンチャント（<code>Primed Enchantment</code> / プライム・エンチャンターのガントレット固有）<br>
+    ・入手不可エンチャント（2種）：<code>Critical Rampage</code> / <code>Mage's Familiar</code><br>
+    ・出典：Minecraft Wiki（Dungeons II: Weapon / Armor / Artifact / Enchantment / Talisman）、MetaBot.GG、AppMedia、reochin.com（所持状況はブラウザ内に自動保存されます）
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = /*__DATA_JSON__*/;
+const ITEMS = DATA.items;
+const BUILDS = DATA.builds;
+const ITEM_BY_NAME = new Map();
+ITEMS.forEach(it => {
+  if (!ITEM_BY_NAME.has(it.name)) ITEM_BY_NAME.set(it.name, it);
+});
+
+const STORAGE_KEY = 'mcd2_owned_v1';
+let ownedSet = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  if (Array.isArray(saved)) ownedSet = new Set(saved);
+} catch (e) {}
+
+function saveOwned() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...ownedSet])); } catch (e) {}
+}
+
+let state = {
+  cat: 'all',
+  q: '',
+  sub: '',
+  rarity: '',
+  starOnly: false,
+  amOnly: false,
+  ownedFilter: 'all', // all | owned | unowned
+  sort: 'default',
+  view: 'grid'
+};
+
+const CATS = [
+  { id: 'all', label: 'すべて' },
+  { id: 'weapon', label: '武器' },
+  { id: 'armor', label: '防具' },
+  { id: 'artifact', label: 'アーティファクト' },
+  { id: 'talisman', label: 'タリスマン' },
+  { id: 'enchantment', label: 'エンチャント本' },
+  { id: 'builds', label: '最強ビルド' }
+];
+
+const CAT_JP = {
+  weapon: '武器', armor: '防具', artifact: 'アーティファクト',
+  talisman: 'タリスマン', enchantment: 'エンチャント本'
+};
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[m]));
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function catCount(id) {
+  if (id === 'all') return ITEMS.length;
+  if (id === 'builds') return BUILDS.length;
+  return ITEMS.filter(x => x.cat === id).length;
+}
+
+function renderTabs() {
+  const nav = document.getElementById('catTabs');
+  nav.innerHTML = CATS.map(c =>
+    `<button type="button" class="tab ${state.cat === c.id ? 'active' : ''}" data-cat="${c.id}">` +
+    `${esc(c.label)} <span class="cnt">${catCount(c.id)}</span></button>`
+  ).join('');
+  nav.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.cat = btn.dataset.cat;
+      state.sub = '';
+      renderSubOptions();
+      render();
+    });
+  });
+}
+
+function renderSubOptions() {
+  const sel = document.getElementById('subFilter');
+  const pool = state.cat === 'all' || state.cat === 'builds' ? ITEMS : ITEMS.filter(x => x.cat === state.cat);
+  const subs = [...new Set(pool.map(x => x.sub).filter(Boolean))];
+  if (state.cat === 'builds') {
+    sel.style.display = 'none';
+    return;
+  }
+  sel.style.display = '';
+  const labels = {
+    all: 'すべての区分・部位',
+    weapon: 'すべての武器種',
+    armor: 'すべての部位',
+    artifact: 'すべてのAF種類',
+    talisman: 'すべての種別',
+    enchantment: 'すべての付与対象'
+  };
+  sel.innerHTML = `<option value="">${labels[state.cat] || 'すべて'}</option>` +
+    subs.map(s => `<option value="${esc(s)}" ${state.sub === s ? 'selected' : ''}>${esc(s)}</option>`).join('');
+}
+
+function updateProgress() {
+  const total = ITEMS.length;
+  const done = ITEMS.filter(x => ownedSet.has(x.id)).length;
+  const pct = total ? (done / total * 100) : 0;
+  document.getElementById('progressText').textContent = `${done} / ${total} (${pct.toFixed(1)}%)`;
+  document.getElementById('progressFill').style.width = `${pct.toFixed(1)}%`;
+}
+
+function rarityBadge(it) {
+  if (it.cat === 'enchantment') return `<span class="badge badge-ench">エンチャント本</span>`;
+  if (it.rarity === 'ユニーク(DLC)') return `<span class="badge badge-dlc">ユニーク(DLC)</span>`;
+  if (it.rarity === 'ユニーク') return `<span class="badge badge-unique">ユニーク</span>`;
+  if (it.rarity === '通常(DLC)') return `<span class="badge badge-dlc">通常(DLC)</span>`;
+  if (it.rarity === 'DLC') return `<span class="badge badge-dlc">DLC</span>`;
+  if (it.rarity === '隠し') return `<span class="badge badge-hidden">隠し</span>`;
+  return `<span class="badge">${esc(it.rarity || '通常')}</span>`;
+}
+
+function cardBorderClass(it) {
+  if (it.cat === 'enchantment') return 'is-ench';
+  if (String(it.rarity).includes('DLC')) return 'is-dlc';
+  if (String(it.rarity).includes('ユニーク')) return 'is-unique';
+  return '';
+}
+
+function itemStatPills(it) {
+  const pills = [];
+  if (it.cat === 'weapon') {
+    if (it.base && it.base !== '-') pills.push(`ベース: ${it.base}`);
+    if (it.weight && it.weight !== '-') pills.push(it.weight);
+    if (it.combo && it.combo !== '-') pills.push(it.combo);
+    if (it.dps && it.dps !== '-') pills.push(`DPS ${it.dps}`);
+  } else if (it.cat === 'armor') {
+    pills.push(it.sub);
+    if (it.weight) pills.push(it.weight);
+    if (it.setName) pills.push(it.setName);
+  } else if (it.cat === 'artifact') {
+    if (it.cd) pills.push(`CD ${it.cd}`);
+    if (it.soul) pills.push(`ソウル ${it.soul}`);
+    if (it.element) pills.push(`属性: ${it.element}`);
+  } else if (it.cat === 'talisman') {
+    if (it.sub) pills.push(it.sub);
+  } else if (it.cat === 'enchantment') {
+    if (it.sub) pills.push(it.sub);
+    if (it.trigger) pills.push(it.trigger);
+  }
+  return pills.map(p => `<span class="stat-pill">${esc(p)}</span>`).join('');
+}
+
+function getFiltered() {
+  const q = state.q.trim().toLowerCase();
+  let list = ITEMS.filter(it => {
+    if (state.cat !== 'all' && it.cat !== state.cat) return false;
+    if (state.sub && it.sub !== state.sub) return false;
+    if (state.rarity) {
+      if (state.rarity === 'DLC') {
+        if (!String(it.rarity).includes('DLC')) return false;
+      } else if (it.rarity !== state.rarity) {
+        return false;
+      }
+    }
+    if (state.starOnly && !it.rec) return false;
+    if (state.amOnly && !it.am) return false;
+    if (state.ownedFilter === 'owned' && !ownedSet.has(it.id)) return false;
+    if (state.ownedFilter === 'unowned' && ownedSet.has(it.id)) return false;
+    if (q) {
+      const hay = [
+        it.name, it.en, it.sub, it.base, it.setName, it.weight,
+        it.archetype, it.element, it.trigger, it.effect, it.ranks,
+        it.source, it.rarity, CAT_JP[it.cat]
+      ].filter(Boolean).join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (state.sort === 'name') {
+    list.sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+  } else if (state.sort === 'en') {
+    list.sort((a, b) => (a.en || '').localeCompare(b.en || '', 'en'));
+  } else if (state.sort === 'dps') {
+    list.sort((a, b) => (b.dpsNum ?? -1) - (a.dpsNum ?? -1));
+  } else if (state.sort === 'cd') {
+    list.sort((a, b) => (a.cdNum ?? 999) - (b.cdNum ?? 999));
+  } else if (state.sort === 'soul') {
+    list.sort((a, b) => (a.soulNum ?? 999) - (b.soulNum ?? 999));
+  }
+  return list;
+}
+
+function toggleOwned(id) {
+  if (ownedSet.has(id)) {
+    ownedSet.delete(id);
+    showToast('未所持に変更しました');
+  } else {
+    ownedSet.add(id);
+    showToast('所持済に登録しました');
+  }
+  saveOwned();
+  updateProgress();
+  render();
+}
+
+function renderBuilds() {
+  const q = state.q.trim().toLowerCase();
+  const list = BUILDS.filter(b => {
+    if (!q) return true;
+    return Object.values(b).join(' ').toLowerCase().includes(q);
+  });
+  document.getElementById('resultCount').textContent = `最強ビルド: ${list.length}件`;
+  const main = document.getElementById('content');
+  if (!list.length) {
+    main.innerHTML = `<div class="empty">該当するビルドが見つかりませんでした。</div>`;
+    return;
+  }
+  function chipHtml(raw) {
+    if (!raw || raw === '-') return '<span style="color:var(--text-muted);font-size:0.78rem">-</span>';
+    return raw.split(/\s*\/\s*/).map(n => {
+      const name = n.trim();
+      const it = ITEM_BY_NAME.get(name);
+      if (it) {
+        return `<button type="button" class="eq-chip" data-open-id="${it.id}">` +
+          `<img src="${it.img}" alt="" class="${it.imgKind === 'pixel' ? 'pixel' : ''}">${esc(name)}</button>`;
+      }
+      return `<span class="eq-chip no-link">${esc(name)}</span>`;
+    }).join('');
+  }
+  main.innerHTML = `<div class="builds-grid">` + list.map(b => `
+    <article class="build-card">
+      <div>
+        <h3 class="build-title">${esc(b.name)}</h3>
+        <p class="build-note">${esc(b.note)}</p>
+      </div>
+      <div class="build-slots">
+        <div class="build-slot"><span class="build-slot-label">武器</span><div class="build-chips">${chipHtml([b.weapon1, b.weapon2].filter(Boolean).join(' / '))}</div></div>
+        <div class="build-slot"><span class="build-slot-label">AF</span><div class="build-chips">${chipHtml(b.artifacts)}</div></div>
+        <div class="build-slot"><span class="build-slot-label">頭</span><div class="build-chips">${chipHtml(b.head)}</div></div>
+        <div class="build-slot"><span class="build-slot-label">胴</span><div class="build-chips">${chipHtml(b.chest)}</div></div>
+        <div class="build-slot"><span class="build-slot-label">脚</span><div class="build-chips">${chipHtml(b.legs)}</div></div>
+        <div class="build-slot"><span class="build-slot-label">足</span><div class="build-chips">${chipHtml(b.feet)}</div></div>
+        ${b.talismans ? `<div class="build-slot"><span class="build-slot-label">タリスマン</span><div class="build-chips">${chipHtml(b.talismans)}</div></div>` : ''}
+      </div>
+      ${b.url ? `<div style="margin-top:auto;padding-top:6px"><a class="btn-link" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">AppMedia解説を開く ↗</a></div>` : ''}
+    </article>
+  `).join('') + `</div>`;
+
+  main.querySelectorAll('[data-open-id]').forEach(btn => {
+    btn.addEventListener('click', () => openModal(btn.dataset.openId));
+  });
+}
+
+function render() {
+  renderTabs();
+  const isBuilds = state.cat === 'builds';
+  document.getElementById('subFilter').style.display = isBuilds ? 'none' : '';
+  document.getElementById('rarityFilter').style.display = isBuilds ? 'none' : '';
+  document.getElementById('sortSelect').style.display = isBuilds ? 'none' : '';
+  document.getElementById('btnStar').style.display = isBuilds ? 'none' : '';
+  document.getElementById('btnAM').style.display = isBuilds ? 'none' : '';
+  document.getElementById('btnOwnedFilter').style.display = isBuilds ? 'none' : '';
+
+  if (isBuilds) {
+    renderBuilds();
+    return;
+  }
+
+  const list = getFiltered();
+  document.getElementById('resultCount').textContent = `表示中: ${list.length}件 / 全${ITEMS.length}件`;
+  const main = document.getElementById('content');
+
+  if (!list.length) {
+    main.innerHTML = `<div class="empty">条件に一致するアイテムが見つかりませんでした。検索語やフィルタを緩めてお試しください。</div>`;
+    return;
+  }
+
+  if (state.view === 'grid') {
+    main.innerHTML = `<div class="grid">` + list.map(it => {
+      const owned = ownedSet.has(it.id);
+      return `
+        <article class="card ${cardBorderClass(it)} ${owned ? 'is-owned' : ''}" data-id="${it.id}">
+          <div class="card-head">
+            <div class="sprite-box"><img src="${it.img}" alt="${esc(it.name)}" class="${it.imgKind === 'pixel' ? 'pixel' : ''}" loading="lazy"></div>
+            <div class="card-titles">
+              <h3 class="card-name">${esc(it.name)}</h3>
+              <p class="card-en" title="${esc(it.en)}">${esc(it.en)}</p>
+              <div class="badges">
+                ${rarityBadge(it)}
+                ${it.rec ? `<span class="badge badge-star">★</span>` : ''}
+                ${it.am ? `<span class="badge badge-am">${esc(it.am)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="card-stats">${itemStatPills(it)}</div>
+          <div class="card-eff">${esc(it.effect || '—')}</div>
+          <div class="card-foot">
+            <span class="card-sub">${esc(CAT_JP[it.cat])}${it.sub ? '・' + esc(it.sub) : ''}</span>
+            <button type="button" class="own-btn ${owned ? 'owned' : ''}" data-toggle-id="${it.id}">${owned ? '✓ 所持済' : '未所持'}</button>
+          </div>
+        </article>`;
+    }).join('') + `</div>`;
+  } else {
+    main.innerHTML = `<div class="table-wrap"><table>
+      <thead><tr>
+        <th></th><th>名前 / 英語名</th><th>分類</th><th>レア度</th><th>評価</th><th>主要スペック</th><th>効果・特徴</th><th>所持</th>
+      </tr></thead>
+      <tbody>` + list.map(it => {
+      const owned = ownedSet.has(it.id);
+      const spec = it.cat === 'weapon' ? [it.weight, it.combo, it.dps && it.dps !== '-' ? 'DPS ' + it.dps : ''].filter(Boolean).join(' / ')
+        : it.cat === 'artifact' ? [`CD ${it.cd}`, `ソウル ${it.soul}`, it.element].filter(Boolean).join(' / ')
+        : it.cat === 'armor' ? [it.setName, it.weight].filter(Boolean).join(' / ')
+        : it.cat === 'enchantment' ? it.trigger : it.sub;
+      return `<tr data-id="${it.id}">
+        <td><img src="${it.img}" alt="" class="tbl-img ${it.imgKind === 'pixel' ? 'pixel' : ''}" loading="lazy"></td>
+        <td><strong>${esc(it.name)}</strong><br><span style="font-size:0.72rem;color:var(--text-muted)">${esc(it.en)}</span></td>
+        <td style="white-space:nowrap">${esc(CAT_JP[it.cat])}<br><span style="font-size:0.72rem;color:var(--text-muted)">${esc(it.sub)}</span></td>
+        <td style="white-space:nowrap">${rarityBadge(it)}</td>
+        <td style="white-space:nowrap">${it.rec ? '<span class="badge badge-star">★</span> ' : ''}${it.am ? `<span class="badge badge-am">${esc(it.am)}</span>` : ''}</td>
+        <td style="white-space:nowrap;font-size:0.76rem">${esc(spec || '—')}</td>
+        <td style="max-width:260px;font-size:0.76rem;color:var(--text-sub)">${esc(it.effect || '—')}</td>
+        <td><button type="button" class="own-btn ${owned ? 'owned' : ''}" data-toggle-id="${it.id}">${owned ? '済' : '未'}</button></td>
+      </tr>`;
+    }).join('') + `</tbody></table></div>`;
+  }
+
+  main.querySelectorAll('[data-toggle-id]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      toggleOwned(btn.dataset.toggleId);
+    });
+  });
+  main.querySelectorAll('[data-id]').forEach(el => {
+    el.addEventListener('click', () => openModal(el.dataset.id));
+  });
+}
+
+function openModal(id) {
+  const it = ITEMS.find(x => x.id === id);
+  if (!it) return;
+  const owned = ownedSet.has(it.id);
+  const kvs = [];
+  kvs.push(['分類', `${CAT_JP[it.cat]}${it.sub ? '（' + it.sub + '）' : ''}`]);
+  kvs.push(['レア度 / 区分', it.rarity || '通常']);
+  if (it.base && it.base !== '-') kvs.push(['ベース / 対応装備', it.base]);
+  if (it.setName) kvs.push(['セット名', it.setName]);
+  if (it.weight && it.weight !== '-') kvs.push(['重量 / 種類', it.weight]);
+  if (it.combo && it.combo !== '-') kvs.push(['コンボ / 矢弾', it.combo]);
+  if (it.dps && it.dps !== '-') kvs.push(['DPS', it.dps]);
+  if (it.cd) kvs.push(['クールダウン', it.cd]);
+  if (it.soul) kvs.push(['ソウル消費', it.soul]);
+  if (it.element) kvs.push(['属性', it.element]);
+  if (it.archetype) kvs.push(['アーキタイプ', it.archetype]);
+  if (it.trigger) kvs.push(['発動条件', it.trigger]);
+
+  const body = document.getElementById('modalBody');
+  body.innerHTML = `
+    <button class="modal-close" type="button" id="modalCloseBtn" aria-label="閉じる">✕</button>
+    <div class="modal-head">
+      <div class="modal-sprite"><img src="${it.img}" alt="${esc(it.name)}" class="${it.imgKind === 'pixel' ? 'pixel' : ''}"></div>
+      <div>
+        <h2 class="modal-title" id="modalTitle">${esc(it.name)}</h2>
+        <p class="modal-en">${esc(it.en)}</p>
+        <div class="badges">
+          ${rarityBadge(it)}
+          ${it.rec ? `<span class="badge badge-star">★ reochinおすすめ</span>` : ''}
+          ${it.am ? `<span class="badge badge-am">AppMedia: ${esc(it.am)}</span>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="modal-grid">
+      ${kvs.map(([k, v]) => `<div class="kv"><div class="kv-k">${esc(k)}</div><div class="kv-v">${esc(v)}</div></div>`).join('')}
+    </div>
+    <div class="modal-sec"><h4>効果・特徴・使い道</h4><p>${esc(it.effect || '—')}</p></div>
+    ${it.ranks ? `<div class="modal-sec"><h4>強化ランク (I / II / III)</h4><p>${esc(it.ranks)}</p></div>` : ''}
+    <div class="modal-sec"><h4>主な入手先・ドロップ地域・クエスト</h4><p>${esc(it.source || '—')}</p></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary ${owned ? 'owned' : ''}" id="modalOwnBtn">${owned ? '✓ 所持済（クリックで解除）' : '所持済として記録'}</button>
+      ${it.url ? `<a class="btn-link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">参照ソースを開く ↗</a>` : ''}
+    </div>
+  `;
+  document.getElementById('modalBackdrop').classList.add('open');
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+  document.getElementById('modalOwnBtn').addEventListener('click', () => {
+    toggleOwned(it.id);
+    openModal(it.id);
+  });
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+}
+
+// Event bindings
+document.getElementById('modalBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'modalBackdrop') closeModal();
+});
+
+const searchInput = document.getElementById('searchInput');
+const searchClear = document.getElementById('searchClear');
+searchInput.addEventListener('input', () => {
+  state.q = searchInput.value;
+  searchClear.style.display = state.q ? 'block' : 'none';
+  render();
+});
+searchClear.addEventListener('click', () => {
+  searchInput.value = '';
+  state.q = '';
+  searchClear.style.display = 'none';
+  searchInput.focus();
+  render();
+});
+
+document.getElementById('subFilter').addEventListener('change', e => { state.sub = e.target.value; render(); });
+document.getElementById('rarityFilter').addEventListener('change', e => { state.rarity = e.target.value; render(); });
+document.getElementById('sortSelect').addEventListener('change', e => { state.sort = e.target.value; render(); });
+
+document.getElementById('btnStar').addEventListener('click', e => {
+  state.starOnly = !state.starOnly;
+  e.currentTarget.classList.toggle('active-gold', state.starOnly);
+  render();
+});
+document.getElementById('btnAM').addEventListener('click', e => {
+  state.amOnly = !state.amOnly;
+  e.currentTarget.classList.toggle('active-amethyst', state.amOnly);
+  render();
+});
+document.getElementById('btnOwnedFilter').addEventListener('click', e => {
+  const order = ['all', 'owned', 'unowned'];
+  const labels = { all: '所持フィルタ: すべて', owned: '所持フィルタ: 所持済のみ', unowned: '所持フィルタ: 未所持のみ' };
+  state.ownedFilter = order[(order.indexOf(state.ownedFilter) + 1) % order.length];
+  e.currentTarget.textContent = labels[state.ownedFilter];
+  e.currentTarget.classList.toggle('active-emerald', state.ownedFilter !== 'all');
+  render();
+});
+document.getElementById('btnResetFilters').addEventListener('click', () => {
+  state.q = ''; state.sub = ''; state.rarity = ''; state.starOnly = false;
+  state.amOnly = false; state.ownedFilter = 'all'; state.sort = 'default';
+  searchInput.value = ''; searchClear.style.display = 'none';
+  document.getElementById('subFilter').value = '';
+  document.getElementById('rarityFilter').value = '';
+  document.getElementById('sortSelect').value = 'default';
+  document.getElementById('btnStar').classList.remove('active-gold');
+  document.getElementById('btnAM').classList.remove('active-amethyst');
+  const ob = document.getElementById('btnOwnedFilter');
+  ob.textContent = '所持フィルタ: すべて';
+  ob.classList.remove('active-emerald');
+  render();
+});
+
+document.getElementById('btnViewGrid').addEventListener('click', () => {
+  state.view = 'grid';
+  document.getElementById('btnViewGrid').classList.add('active');
+  document.getElementById('btnViewTable').classList.remove('active');
+  render();
+});
+document.getElementById('btnViewTable').addEventListener('click', () => {
+  state.view = 'table';
+  document.getElementById('btnViewTable').classList.add('active');
+  document.getElementById('btnViewGrid').classList.remove('active');
+  render();
+});
+
+document.getElementById('btnExport').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify({ owned: [...ownedSet], exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'mcd2_owned_backup.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  showToast('所持データを書き出しました');
+});
+document.getElementById('btnImport').addEventListener('click', () => document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change', e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const obj = JSON.parse(String(reader.result));
+      const arr = Array.isArray(obj) ? obj : obj.owned;
+      if (!Array.isArray(arr)) throw new Error('invalid');
+      ownedSet = new Set(arr.filter(id => ITEMS.some(it => it.id === id)));
+      saveOwned();
+      updateProgress();
+      render();
+      showToast(`${ownedSet.size}件の所持データを読み込みました`);
+    } catch (err) {
+      showToast('読み込みに失敗しました（JSON形式を確認してください）');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('modalBackdrop').classList.contains('open')) {
+      closeModal();
+    } else if (state.q) {
+      searchInput.value = '';
+      state.q = '';
+      searchClear.style.display = 'none';
+      render();
+    }
+  } else if (e.key === '/' && document.activeElement !== searchInput && !document.getElementById('modalBackdrop').classList.contains('open')) {
+    e.preventDefault();
+    searchInput.focus();
+  }
+});
+
+// Init
+renderSubOptions();
+updateProgress();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+[
+  {
+    "name": "ヴェノムファングビルド",
+    "weapon1": "ヴェノムファング",
+    "weapon2": "クロースレンジャー",
+    "artifacts": "グラインドストーン / 戦いの旗 / 戦士のフルート",
+    "head": "ツイステッド・ウォーデンの目隠し",
+    "chest": "夢の主のカバー",
+    "legs": "怒れるシフターのスラックス",
+    "feet": "モナークの爪",
+    "talismans": "倹約家のペンダント / スプラウトの触手 / アイアンフィスト",
+    "note": "毒属性近接ビルド",
+    "url": "https://appmedia.jp/minecraft-dungeons2/80441755"
+  },
+  {
+    "name": "ハートブレイカービルド",
+    "weapon1": "ハートブレイカー",
+    "weapon2": "ダブルクロッサー",
+    "artifacts": "戦いの旗 / 戦士のフルート / 戦士のドラム",
+    "head": "ツイステッド・ウォーデンの目隠し",
+    "chest": "夢の主のカバー",
+    "legs": "挫けぬ心のグリーブ",
+    "feet": "モナークの爪",
+    "talismans": "",
+    "note": "爆発近接・クリティカルビルド",
+    "url": "https://appmedia.jp/minecraft-dungeons2/80441755"
+  },
+  {
+    "name": "隠密高速移動ビルド",
+    "weapon1": "プライム・エンチャンターのガントレット",
+    "weapon2": "クロースレンジャー",
+    "artifacts": "エンダーフォグ / 戦士のフルート / 魔除けのチャイム",
+    "head": "ツイステッド・ウォーデンの目隠し",
+    "chest": "夢の主のカバー",
+    "legs": "怒れるシフターのスラックス",
+    "feet": "夢の主のスリッパ",
+    "talismans": "",
+    "note": "ジャンプ雷氷波状＋隠密高速移動",
+    "url": "https://appmedia.jp/minecraft-dungeons2/80441755"
+  },
+  {
+    "name": "ユニーク装備回収ビルド",
+    "weapon1": "エメラルドハンマー",
+    "weapon2": "クロースレンジャー",
+    "artifacts": "戦士のフルート / 戦士のドラム / 戦いの旗",
+    "head": "モナークの冠",
+    "chest": "悪党のブレザー",
+    "legs": "ソウルコラプターサッシュ",
+    "feet": "オラクルサンダル",
+    "talismans": "",
+    "note": "高ドロップ率の周回ビルド",
+    "url": "https://appmedia.jp/minecraft-dungeons2/80441755"
+  },
+  {
+    "name": "回避弓ビルド",
+    "weapon1": "ラスカルレイザー",
+    "weapon2": "クロースレンジャー",
+    "artifacts": "エンダーフォグ / 戦士のフルート / 戦士のドラム",
+    "head": "悪党の頭巾",
+    "chest": "悪党のブレザー",
+    "legs": "賢人のベルト",
+    "feet": "悪党のスニーカー",
+    "talismans": "",
+    "note": "ロール短縮＆隠密維持弓ビルド",
+    "url": "https://appmedia.jp/minecraft-dungeons2/80441755"
+  },
+  {
+    "name": "バーサーカービルド",
+    "weapon1": "オーサムアックス",
+    "weapon2": "ダブルクロッサー",
+    "artifacts": "グラインドストーン / ファイティングファンガス / パワーシェイカー",
+    "head": "モナークの冠",
+    "chest": "木の妖精の樹皮片",
+    "legs": "木の妖精のレギンス",
+    "feet": "オラクルサンダル",
+    "talismans": "",
+    "note": "回復・反撃ゴリ押しビルド",
+    "url": "https://appmedia.jp/minecraft-dungeons2/80441755"
+  }
+]
