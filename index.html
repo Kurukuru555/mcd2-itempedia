@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>マイクラダンジョンズ2 アイテム図鑑</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2L20 7.5V16.5L12 22L4 16.5V7.5L12 2Z' fill='%2334d399' stroke='%23059669' stroke-width='1.5'/%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #080b12;
@@ -304,12 +305,11 @@
   /* Category Tabs */
   .tabs {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
-    overflow-x: auto;
     padding-bottom: 8px;
     margin-bottom: 8px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    scrollbar-width: none;
   }
   .tabs::-webkit-scrollbar { display: none; }
   .tab {
@@ -810,7 +810,7 @@
     border-radius: var(--radius);
     box-shadow: 0 8px 24px rgba(0,0,0,0.3);
   }
-  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 760px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 780px; }
   th {
     text-align: left;
     padding: 11px 10px;
@@ -821,6 +821,7 @@
     white-space: nowrap;
   }
   td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
+  td:nth-child(2) { min-width: 170px; max-width: 240px; }
   tbody tr { cursor: pointer; transition: background 0.12s; }
   tbody tr:hover { background: var(--card-hover); }
   .tbl-img { width: 34px; height: 34px; object-fit: contain; display: block; }
@@ -940,8 +941,10 @@
     transition: transform 0.25s cubic-bezier(.2,.8,.2,1);
   }
   .compare-tray.show { transform: translate(-50%, 0); }
-  .tray-items { display: flex; align-items: center; gap: 6px; overflow-x: auto; }
+  .tray-items { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .tray-items::-webkit-scrollbar { display: none; }
   .tray-chip {
+    flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -1248,8 +1251,14 @@
     .modal-head { flex-direction: column; text-align: center; padding-right: 0; }
     .modal-head .badges { justify-content: center; }
     .modal-sprite { width: 84px; height: 84px; flex-basis: 84px; }
-    .compare-tray { width: calc(100vw - 16px); justify-content: space-between; }
-    .top-btn { bottom: 76px; right: 12px; width: 38px; height: 38px; }
+    .compare-tray { width: calc(100vw - 16px); justify-content: space-between; padding: 8px 10px; gap: 7px; }
+    .tray-chip { padding: 4px 6px 4px 4px; gap: 3px; }
+    .tray-name { display: none; }
+    .tabs { gap: 5px; padding-bottom: 6px; margin-bottom: 6px; }
+    .tab { padding: 5px 9px; font-size: 0.75rem; gap: 4px; }
+    .tab .cnt { font-size: 0.68rem; padding: 0 5px; }
+    .top-btn { bottom: 20px; right: 12px; width: 38px; height: 38px; }
+    body.has-tray .top-btn { bottom: 82px; }
   }
 </style>
 </head>
@@ -1303,7 +1312,7 @@
             <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
           </svg>
         </span>
-        <input id="searchInput" class="search-input" type="text" placeholder="名前・英語・効果・ドロップ地域で検索…（ / ）" autocomplete="off">
+        <input id="searchInput" class="search-input" type="text" placeholder="名前・英語・効果・地域で検索…" autocomplete="off">
         <button id="searchClear" class="search-clear" type="button" title="検索をクリア" aria-label="検索をクリア">✕</button>
       </div>
 
@@ -1693,15 +1702,17 @@ function renderCompareTray() {
   const go = document.getElementById('btnOpenCompare');
   if (!compareIds.length) {
     tray.classList.remove('show');
+    document.body.classList.remove('has-tray');
     return;
   }
   tray.classList.add('show');
+  document.body.classList.add('has-tray');
   box.innerHTML = compareIds.map(id => {
     const it = ITEM_BY_ID.get(id);
     if (!it) return '';
-    return `<span class="tray-chip">
-      <img src="${it.img}" alt="" class="${it.imgKind === 'pixel' ? 'pixel' : ''}">
-      <span>${esc(it.name)}</span>
+    return `<span class="tray-chip" title="${esc(it.name)}">
+      <img src="${it.img}" alt="${esc(it.name)}" class="${it.imgKind === 'pixel' ? 'pixel' : ''}">
+      <span class="tray-name">${esc(it.name)}</span>
       <button type="button" class="tray-rm" data-rm-cmp="${it.id}" aria-label="比較から外す">✕</button>
     </span>`;
   }).join('');
