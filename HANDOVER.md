@@ -4,9 +4,9 @@
 
 ## 1. プロジェクト概要・公開先
 
-- **アプリ名**: マイクラダンジョンズ2 アイテム図鑑（`mfd2`）
-- **公開URL（GitHub Pages）**: `https://kurukuru555.github.io/mfd2/`
-- **GitHubリポジトリ**: `https://github.com/Kurukuru555/mfd2`（Public / `main` ブランチ root 配信）
+- **アプリ名**: マイクラダンジョンズ2 アイテム図鑑（`mcd2`）
+- **公開URL（GitHub Pages）**: `https://kurukuru555.github.io/mcd2/`
+- **GitHubリポジトリ**: `https://github.com/Kurukuru555/mcd2`（Public / `main` ブランチ root 配信）
 - **マスターデータ（Google スプレッドシート）**:
   - タイトル: `マイクラダンジョンズ2 装備一覧（おすすめ統合版）`
   - URL: `https://docs.google.com/spreadsheets/d/1lHBRNw5l57kNe-4uAktC426BX80qAgVRlUnYAtLY8G4/edit`
@@ -84,7 +84,7 @@
 
 1. **Base64データ行の扱い**: `const DATA = {...};` の1行が約860 KBあります。エディタやLLMが `index.html` 全体をそのまま読み書きするとトークン上限や動作遅延の原因になるため、**最初に `scripts/extract_data.py` 等で `data.json` と `images/`（または `template.html`）へ分離し、ビルドスクリプトで単一 `index.html` を再生成する構成**に整理してから開発を進めることを推奨します。
 2. **所持データ互換性の維持**: `localStorage` キー `mcd2_owned_v1` および各アイテムの `id`（`w_1` 等）は変更しないでください。変更する場合はマイグレーション処理を必ず実装してください。
-3. **GitHub Pages デプロイ**: `main` ブランチのルートにある `index.html` を更新してプッシュするだけで `https://kurukuru555.github.io/mfd2/` に自動反映されます。
+3. **GitHub Pages デプロイ**: `main` ブランチのルートにある `index.html` を更新してプッシュするだけで `https://kurukuru555.github.io/mcd2/` に自動反映されます。
 
 ## 7. 今後の拡張アイデア
 
@@ -103,7 +103,7 @@
 ## 8. Antigravity 初回プロンプト例（コピペ用）
 
 ```text
-このリポジトリ（Kurukuru555/mfd2）はマイクラダンジョンズ2の全361アイテム＋最強ビルド6種を収録した単一HTML図鑑（GitHub Pages公開中）です。
+このリポジトリ（Kurukuru555/mcd2）はマイクラダンジョンズ2の全361アイテム＋最強ビルド6種を収録した単一HTML図鑑（GitHub Pages公開中）です。
 まず HANDOVER.md を読んで構成と制約を把握してください。
 
 最初の作業として、index.html に直書きされている Base64 画像付き JSON データ（const DATA = ...）を壊さずに
