@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>マイクラダンジョンズ2 アイテム図鑑</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2L20 7.5V16.5L12 22L4 16.5V7.5L12 2Z' fill='%2334d399' stroke='%23059669' stroke-width='1.5'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#080b12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MCD2図鑑">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <style>
   :root {
     --bg: #080b12;
@@ -1289,6 +1296,7 @@
         <button id="btnGacha" class="gacha-btn" type="button">🎲 ランダムPick</button>
         <button id="btnJumpBuilds" class="hero-pill-btn" type="button">⚡ 最強ビルドを見る</button>
         <button id="btnBackupToggle" class="hero-pill-btn" type="button">💾 バックアップ</button>
+        <button id="btnInstall" class="hero-pill-btn" type="button" style="display:none;border-color:rgba(52,211,153,0.55);color:var(--emerald-bright);">📲 アプリで入れる</button>
       </div>
     </div>
 
@@ -2218,6 +2226,64 @@ document.addEventListener('keydown', e => {
     searchInput.focus();
   }
 });
+
+// ===== PWA Install & Service Worker =====
+let deferredInstallPrompt = null;
+const btnInstall = document.getElementById('btnInstall');
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+if (isIOS && !isStandalone) {
+  btnInstall.style.display = 'inline-flex';
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  btnInstall.style.display = 'inline-flex';
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  btnInstall.style.display = 'none';
+  showToast('🎉 アプリをインストールしました！');
+});
+
+btnInstall.addEventListener('click', async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') {
+      btnInstall.style.display = 'none';
+    }
+    deferredInstallPrompt = null;
+    return;
+  }
+  activeModalItemId = null;
+  const body = document.getElementById('modalBody');
+  body.className = 'modal';
+  body.innerHTML = `
+    <button class="modal-close" type="button" id="modalCloseBtn" aria-label="閉じる">✕</button>
+    <h2 class="modal-title" id="modalTitle" style="margin-bottom:10px;">📲 ホーム画面に追加する方法</h2>
+    <div class="modal-sec">
+      <h4>iPhone / iPad（Safari）</h4>
+      <p>1. 画面下の <strong>共有ボタン（□↑）</strong> をタップ\n2. <strong>「ホーム画面に追加」</strong> を選択\n3. 右上の <strong>「追加」</strong> をタップ</p>
+    </div>
+    <div class="modal-sec">
+      <h4>Android（Chrome）</h4>
+      <p>右上のメニュー（<strong>⋮</strong>）から <strong>「アプリをインストール」</strong> または <strong>「ホーム画面に追加」</strong> を選んでください。</p>
+    </div>
+    <p style="margin:10px 0 0;font-size:0.78rem;color:var(--text-muted);">※ 追加後はオフラインでも全361アイテム＋画像がそのまま使えます。</p>
+  `;
+  document.getElementById('modalBackdrop').classList.add('open');
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+});
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 
 // Init
 renderSubOptions();
