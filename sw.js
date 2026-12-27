@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mcd2-itempedia-v5';
+const CACHE_NAME = 'mcd2-itempedia-v6';
 const CORE_ASSETS = [
   './',
   './index.html',

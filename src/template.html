@@ -319,6 +319,38 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
   .tabs::-webkit-scrollbar { display: none; }
+  .chip-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    padding: 0 0 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .fchip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-strong);
+    color: var(--text-sub);
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .fchip:hover { color: var(--text); border-color: var(--cyan); background: rgba(34, 211, 238, 0.09); }
+  .fchip.active {
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(52, 211, 153, 0.18));
+    border-color: var(--cyan);
+    color: #cffafe;
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.22);
+  }
+  .fchip-cnt { font-size: 0.66rem; opacity: 0.78; font-variant-numeric: tabular-nums; }
   .tab {
     flex: 0 0 auto;
     display: inline-flex;
@@ -1431,6 +1463,7 @@
 
   <div class="sticky-shell">
     <nav class="tabs" id="catTabs" aria-label="カテゴリ"></nav>
+    <div class="chip-bar" id="chipBar" aria-label="種類・効果チップ" style="display:none"></div>
 
     <div class="search-line">
       <div class="search-wrap">
@@ -1547,7 +1580,59 @@ let state = {
   sort: 'default',
   view: 'grid',
   drawerOpen: false,
+  chip: '',
   renderLimit: PAGE_SIZE
+};
+
+const CAT_CHIPS = {
+  weapon: [
+    { id: 'melee', label: '⚔ 近接', match: it => it.sub === '近接' },
+    { id: 'ranged', label: '🏹 遠距離', match: it => it.sub === '遠距離' },
+    { id: 'light', label: '軽量', match: it => it.weight === '軽量' },
+    { id: 'medium', label: '中量', match: it => it.weight === '中' },
+    { id: 'heavy', label: '重量', match: it => it.weight === '重量' },
+    { id: 'bow', label: '弓', match: it => it.weight === '弓' },
+    { id: 'xbow', label: 'クロスボウ', match: it => it.weight === 'クロスボウ' }
+  ],
+  armor: [
+    { id: 'head', label: '🪖 頭', match: it => it.sub === '頭' },
+    { id: 'chest', label: '👕 胴', match: it => it.sub === '胴' },
+    { id: 'legs', label: '👖 脚', match: it => it.sub === '脚' },
+    { id: 'feet', label: '👢 足', match: it => it.sub === '足' }
+  ],
+  artifact: [
+    { id: 'af_attack', label: '💥 攻撃型', match: it => it.sub === '攻撃型' },
+    { id: 'af_quiver', label: '🏹 矢筒', match: it => it.sub === '矢筒' },
+    { id: 'af_other', label: 'その他', match: it => it.sub === 'その他' },
+    { id: 'el_fire', label: '🔥 火', match: it => it.element === '火' },
+    { id: 'el_lightning', label: '⚡ 雷', match: it => it.element === '雷' },
+    { id: 'el_poison', label: '☠ 毒', match: it => it.element === '毒' },
+    { id: 'el_frost', label: '❄ フロスト', match: it => it.element === 'フロスト' },
+    { id: 'el_soul', label: '👻 ソウル', match: it => it.element === 'ソウル' },
+    { id: 'ef_buff', label: '💪 バフ・速度', match: it => /速度|クリティカル|会心|ダメージ増|攻撃力|隠密|強化/.test(it.effect || '') },
+    { id: 'ef_def', label: '💚 回復・防御', match: it => /回復|無敵|防ぐ|再生|守護|HP/.test(it.effect || '') }
+  ],
+  enchantment: [
+    { id: 'ec_dmg', label: '⚔ 火力・会心', match: it => /ダメージ|クリティカル|会心|増幅|攻撃力/.test(it.effect || '') },
+    { id: 'ec_elem', label: '🔥 属性・爆発', match: it => /炎|雷|氷|凍結|感電|爆発|衝撃波|エンドクリスタル|渦/.test(it.effect || '') },
+    { id: 'ec_heal', label: '💚 回復・防御', match: it => /回復|体力|鉄壁|無敵|防御/.test(it.effect || '') },
+    { id: 'ec_move', label: '👟 移動・ロール', match: it => /移動|速足|ロール|ローリング|ジャンプ/.test(it.effect || '') || /ロール|ジャンプ/.test(it.trigger || '') },
+    { id: 'ec_ranged', label: '🏹 矢・遠距離', match: it => /矢|飛び道具|遠距離/.test(it.effect || '') || /飛び道具/.test(it.trigger || '') },
+    { id: 'ec_af', label: '✨ AF・ソウル', match: it => /AF|技巧|ソウル|CD/.test(it.effect || '') || /AF使用/.test(it.trigger || '') },
+    { id: 'ec_potion', label: '🧪 ポーション', match: it => /ポーション/.test(it.effect || '') || /ポーション/.test(it.trigger || '') },
+    { id: 'ec_kill', label: '💀 敵撃破時', match: it => /撃破/.test(it.trigger || '') }
+  ],
+  talisman: [
+    { id: 'tl_dmg', label: '⚔ 火力', match: it => /ダメージ/.test(it.effect || '') },
+    { id: 'tl_heal', label: '💚 回復・体力', match: it => /回復|体力/.test(it.effect || '') && !/召喚/.test(it.sub || '') },
+    { id: 'tl_soul', label: '👻 ソウル', match: it => /ソウル/.test(it.effect || '') },
+    { id: 'tl_loot', label: '💎 ドロップ・運', match: it => /ドロップ|エメラルド|経験値|戦利品/.test(it.effect || '') },
+    { id: 'tl_move', label: '👟 移動・ロール', match: it => /移動|ロール|ジャンプ/.test(it.effect || '') },
+    { id: 'tl_util', label: '⏱ CD・矢・持続', match: it => /クールダウン|矢|持続/.test(it.effect || '') },
+    { id: 'tl_summon', label: '🐺 召喚', match: it => it.sub === '召喚' },
+    { id: 'tl_hidden', label: '🔍 隠し', match: it => it.sub === '隠し' },
+    { id: 'tl_dlc', label: '✨ DLC', match: it => it.sub === 'DLC' }
+  ]
 };
 
 ITEMS.forEach(it => {
@@ -1691,11 +1776,31 @@ function renderTabs() {
     btn.addEventListener('click', () => {
       state.cat = btn.dataset.cat;
       state.sub = '';
+      state.chip = '';
       state.renderLimit = PAGE_SIZE;
       renderSubOptions();
       render();
     });
   });
+}
+
+function renderChipBar() {
+  const bar = document.getElementById('chipBar');
+  const defs = CAT_CHIPS[state.cat];
+  if (!defs || !defs.length) {
+    bar.style.display = 'none';
+    bar.innerHTML = '';
+    return;
+  }
+  const pool = ITEMS.filter(x => x.cat === state.cat);
+  bar.style.display = 'flex';
+  bar.innerHTML =
+    `<button type="button" class="fchip ${!state.chip ? 'active' : ''}" data-chip="">すべて <span class="fchip-cnt">${pool.length}</span></button>` +
+    defs.map(d => {
+      const cnt = pool.filter(d.match).length;
+      if (!cnt) return '';
+      return `<button type="button" class="fchip ${state.chip === d.id ? 'active' : ''}" data-chip="${d.id}">${esc(d.label)} <span class="fchip-cnt">${cnt}</span></button>`;
+    }).join('');
 }
 
 function renderSubOptions() {
@@ -1743,6 +1848,7 @@ function updateProgress() {
     btn.addEventListener('click', () => {
       state.cat = btn.dataset.jumpCat;
       state.sub = '';
+      state.chip = '';
       state.renderLimit = PAGE_SIZE;
       renderSubOptions();
       render();
@@ -1808,6 +1914,11 @@ function getFiltered() {
   let list = ITEMS.filter(it => {
     if (state.cat !== 'all' && it.cat !== state.cat) return false;
     if (state.sub && it.sub !== state.sub) return false;
+    if (state.chip) {
+      const defs = CAT_CHIPS[state.cat] || [];
+      const chipDef = defs.find(d => d.id === state.chip);
+      if (chipDef && !chipDef.match(it)) return false;
+    }
     if (state.rarity) {
       if (state.rarity === 'DLC') {
         if (!String(it.rarity).includes('DLC')) return false;
@@ -2239,6 +2350,7 @@ function renderKeep() {
 
 function render() {
   renderTabs();
+  renderChipBar();
   updateFilterBadge();
   const isBuilds = state.cat === 'builds';
   const isKeep = state.cat === 'keep';
@@ -2546,9 +2658,18 @@ document.getElementById('btnFilterDrawer').addEventListener('click', () => {
   state.drawerOpen = !state.drawerOpen;
   document.getElementById('filterAdvanced').classList.toggle('open', state.drawerOpen);
 });
+document.getElementById('chipBar').addEventListener('click', e => {
+  const btn = e.target.closest('[data-chip]');
+  if (!btn) return;
+  const val = btn.dataset.chip;
+  state.chip = state.chip === val && val !== '' ? '' : val;
+  state.renderLimit = PAGE_SIZE;
+  render();
+});
+
 document.getElementById('btnResetFilters').addEventListener('click', () => {
   clearTimeout(searchTimer);
-  state.q = ''; state.sub = ''; state.rarity = ''; state.starOnly = false;
+  state.q = ''; state.sub = ''; state.chip = ''; state.rarity = ''; state.starOnly = false;
   state.amOnly = false; state.ownedFilter = 'all'; state.sort = 'default';
   state.renderLimit = PAGE_SIZE;
   searchInput.value = ''; searchClear.style.display = 'none';
