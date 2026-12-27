@@ -521,6 +521,7 @@
   .toggle-btn.active-gold { background: var(--gold-bg); border-color: var(--gold); color: var(--gold-bright); box-shadow: 0 0 12px rgba(251,191,36,0.2); }
   .toggle-btn.active-amethyst { background: var(--amethyst-bg); border-color: var(--amethyst); color: var(--amethyst-bright); box-shadow: 0 0 12px rgba(192,132,252,0.2); }
   .toggle-btn.active-emerald { background: var(--emerald-bg); border-color: var(--emerald); color: var(--emerald-bright); box-shadow: 0 0 12px rgba(52,211,153,0.2); }
+  .toggle-btn.active-cyan { background: var(--cyan-bg); border-color: var(--cyan); color: #cffafe; box-shadow: 0 0 12px rgba(34,211,238,0.24); }
   .filter-drawer-btn {
     display: none;
     align-items: center;
@@ -1438,7 +1439,7 @@
           </svg>
         </div>
         <div>
-          <span class="eyebrow">ゲーム 1.2.2.0 • DLC対応 • App v1.7</span>
+          <span class="eyebrow">ゲーム 1.2.2.0 • DLC切替 • App v1.8</span>
           <h1 class="hero-title">マイクラダンジョンズ2 アイテム図鑑</h1>
         </div>
       </div>
@@ -1454,7 +1455,7 @@
     <div class="progress-box">
       <div class="rank-row">
         <span class="rank-badge" id="rankBadge">🏅 見習い冒険者</span>
-        <strong class="progress-num" id="progressText">0 / 361 (0.0%)</strong>
+        <strong class="progress-num" id="progressText">0 / 328 (0.0%)</strong>
       </div>
       <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
       <div class="mini-cats" id="miniCatProgress"></div>
@@ -1480,6 +1481,7 @@
         <button id="btnStar" class="toggle-btn" type="button">★ おすすめ</button>
         <button id="btnAM" class="toggle-btn" type="button">◎ 高評価</button>
         <button id="btnOwnedFilter" class="toggle-btn" type="button">所持: すべて</button>
+        <button id="btnDlcToggle" class="toggle-btn" type="button" title="DLC『The Humblers Awaken』の33アイテムを表示/非表示">DLC: OFF</button>
         <button id="btnFilterDrawer" class="filter-drawer-btn" type="button">
           絞り込み <span class="filter-badge" id="filterCountBadge" style="display:none">0</span>
         </button>
@@ -1581,8 +1583,19 @@ let state = {
   view: 'grid',
   drawerOpen: false,
   chip: '',
+  showDlc: false,
   renderLimit: PAGE_SIZE
 };
+
+function isDlcItem(it) {
+  return String(it.rarity || '').includes('DLC') ||
+    String(it.dlc || '').includes('DLC') ||
+    it.sub === 'DLC';
+}
+
+function getActivePool() {
+  return state.showDlc ? ITEMS : ITEMS.filter(x => !isDlcItem(x));
+}
 
 function getWeaponFamily(it) {
   if (it.cat !== 'weapon') return '';
@@ -1791,10 +1804,11 @@ function spawnBurst(x, y) {
 }
 
 function catCount(id) {
-  if (id === 'all') return ITEMS.length;
+  const pool = getActivePool();
+  if (id === 'all') return pool.length;
   if (id === 'builds') return BUILDS.length;
   if (id === 'keep') return [...BUILD_COUNT_BY_NAME.values()].filter(c => c >= 2).length;
-  return ITEMS.filter(x => x.cat === id).length;
+  return pool.filter(x => x.cat === id).length;
 }
 
 function getRank(pct) {
@@ -1829,7 +1843,7 @@ function renderChipBar() {
     bar.innerHTML = '';
     return;
   }
-  const pool = ITEMS.filter(x => x.cat === state.cat);
+  const pool = getActivePool().filter(x => x.cat === state.cat);
   bar.style.display = 'flex';
   bar.innerHTML =
     `<button type="button" class="fchip ${!state.chip ? 'active' : ''}" data-chip="">すべて <span class="fchip-cnt">${pool.length}</span></button>` +
@@ -1862,8 +1876,9 @@ function renderSubOptions() {
 }
 
 function updateProgress() {
-  const total = ITEMS.length;
-  const done = ITEMS.filter(x => ownedSet.has(x.id)).length;
+  const pool = getActivePool();
+  const total = pool.length;
+  const done = pool.filter(x => ownedSet.has(x.id)).length;
   const pct = total ? (done / total * 100) : 0;
   document.getElementById('progressText').textContent = `${done} / ${total} (${pct.toFixed(1)}%)`;
   document.getElementById('progressFill').style.width = `${pct.toFixed(1)}%`;
@@ -1872,7 +1887,7 @@ function updateProgress() {
   const mini = document.getElementById('miniCatProgress');
   const keys = ['weapon', 'armor', 'artifact', 'talisman', 'enchantment'];
   mini.innerHTML = keys.map(k => {
-    const all = ITEMS.filter(x => x.cat === k);
+    const all = pool.filter(x => x.cat === k);
     const ow = all.filter(x => ownedSet.has(x.id)).length;
     const p = all.length ? (ow / all.length * 100) : 0;
     return `<button type="button" class="mini-cat" data-jump-cat="${k}" title="${CAT_JP[k]}を表示">
@@ -1948,7 +1963,7 @@ function itemStatPills(it) {
 
 function getFiltered() {
   const q = state.q.trim().toLowerCase();
-  let list = ITEMS.filter(it => {
+  let list = getActivePool().filter(it => {
     if (state.cat !== 'all' && it.cat !== state.cat) return false;
     if (state.sub && it.sub !== state.sub) return false;
     if (state.chip) {
@@ -2691,6 +2706,20 @@ document.getElementById('btnOwnedFilter').addEventListener('click', e => {
   e.currentTarget.classList.toggle('active-emerald', state.ownedFilter !== 'all');
   render();
 });
+document.getElementById('btnDlcToggle').addEventListener('click', e => {
+  state.showDlc = !state.showDlc;
+  state.chip = '';
+  state.renderLimit = PAGE_SIZE;
+  e.currentTarget.textContent = state.showDlc ? 'DLC: ON' : 'DLC: OFF';
+  e.currentTarget.classList.toggle('active-cyan', state.showDlc);
+  if (!state.showDlc && String(state.rarity).includes('DLC')) {
+    state.rarity = '';
+    document.getElementById('rarityFilter').value = '';
+  }
+  updateProgress();
+  render();
+  showToast(state.showDlc ? '✨ DLCアイテム（33種）を表示中' : 'DLCアイテムを非表示にしました');
+});
 document.getElementById('btnFilterDrawer').addEventListener('click', () => {
   state.drawerOpen = !state.drawerOpen;
   document.getElementById('filterAdvanced').classList.toggle('open', state.drawerOpen);
@@ -2736,9 +2765,10 @@ document.getElementById('btnViewTable').addEventListener('click', () => {
 });
 
 document.getElementById('btnGacha').addEventListener('click', () => {
-  const unownedRec = ITEMS.filter(x => !ownedSet.has(x.id) && (x.rec || x.am));
-  const unownedAll = ITEMS.filter(x => !ownedSet.has(x.id));
-  const pool = unownedRec.length ? unownedRec : (unownedAll.length ? unownedAll : ITEMS);
+  const activePool = getActivePool();
+  const unownedRec = activePool.filter(x => !ownedSet.has(x.id) && (x.rec || x.am));
+  const unownedAll = activePool.filter(x => !ownedSet.has(x.id));
+  const pool = unownedRec.length ? unownedRec : (unownedAll.length ? unownedAll : activePool);
   const pick = pool[Math.floor(Math.random() * pool.length)];
   if (pick) {
     showToast(`🎲 今日のピックアップ: ${pick.name}`);
