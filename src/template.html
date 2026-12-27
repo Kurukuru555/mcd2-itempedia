@@ -1948,6 +1948,14 @@ function openCompareModal() {
       .filter(x => x.val > 0)
       .sort((a, b) => b.val - a.val);
 
+    const hasArmor = items.some(i => i.cat === 'armor');
+    const allArmor = items.every(i => i.cat === 'armor');
+    const pwrSorted = items
+      .map(it => ({ it, pwr: comparePowers[it.id] }))
+      .sort((a, b) => b.pwr - a.pwr);
+    const buildCounts = items.map(i => BUILD_COUNT_BY_NAME.get(i.name) || 0);
+    const maxBuildCnt = Math.max(...buildCounts);
+
     let verdictHtml = '';
     if (validScaled.length >= 2) {
       const top = validScaled[0];
@@ -1959,6 +1967,18 @@ function openCompareModal() {
         if (breakEven > runner.pwr && breakEven <= 200) {
           verdictHtml += `<br><span style="color:var(--gold-bright);">💡 <strong>${esc(runner.it.name)}</strong> は基礎DPSが高いため、パワー <strong>${breakEven} 以上</strong>に上げると逆転します！</span>`;
         }
+      }
+    } else if (hasArmor) {
+      const topP = pwrSorted[0];
+      const nextP = pwrSorted[1];
+      const pDiff = topP.pwr - nextP.pwr;
+      if (pDiff > 0) {
+        verdictHtml = `<span>🛡 パワーは <strong>${esc(topP.it.name)} (Lv.${topP.pwr})</strong> が <strong>+${pDiff}</strong> 有利です。</span>`;
+      } else {
+        verdictHtml = `<span>🛡 パワーは同値（Lv.${topP.pwr}）です。<strong>効果・倍率・最強ビルド採用数</strong>で選びましょう！</span>`;
+      }
+      if (allArmor) {
+        verdictHtml += `<br><span style="color:var(--cyan);">💡 防具には固有HP・防御力・軽中重の性能差がありません。パワーと「効果」がすべてです。</span>`;
       }
     }
 
@@ -2005,9 +2025,15 @@ function openCompareModal() {
               return `<td class="${best ? 'cmp-best' : ''}">${esc(i.dps && i.dps !== '-' ? i.dps : '—')}${best ? ' ★' : ''}</td>`;
             }).join('')}</tr>
             ` : ''}
+            <tr><th>最強ビルド採用</th>${items.map((i, idx) => {
+              const c = buildCounts[idx];
+              const best = maxBuildCnt > 0 && c === maxBuildCnt;
+              if (!c) return `<td style="color:var(--text-muted)">0 / 6</td>`;
+              return `<td class="${best ? 'cmp-best' : ''}">${c >= 2 ? '🔒 ' : ''}${c} / 6${best ? ' 👑' : ''}</td>`;
+            }).join('')}</tr>
             <tr><th>分類</th>${items.map(i => `<td>${esc(CAT_JP[i.cat])}${i.sub ? ' / ' + esc(i.sub) : ''}</td>`).join('')}</tr>
             <tr><th>ベース / セット</th>${items.map(i => `<td>${esc(i.setName || i.base || '—')}</td>`).join('')}</tr>
-            <tr><th>重量 / 属性</th>${items.map(i => `<td>${esc([i.weight, i.element].filter(Boolean).join(' / ') || '—')}</td>`).join('')}</tr>
+            <tr><th>${allArmor ? '重量（ラベル）' : '重量 / 属性'}</th>${items.map(i => `<td>${esc([i.weight, i.element].filter(Boolean).join(' / ') || '—')}</td>`).join('')}</tr>
             <tr><th>コンボ / 発動</th>${items.map(i => `<td>${esc(i.combo || i.trigger || '—')}</td>`).join('')}</tr>
             <tr><th>CD / ソウル</th>${items.map(i => {
               const cdB = minCd < 999999 && i.cdNum === minCd;
