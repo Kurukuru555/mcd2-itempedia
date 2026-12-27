@@ -1438,7 +1438,7 @@
           </svg>
         </div>
         <div>
-          <span class="eyebrow">Build 1.2.2.0 • DLC対応 • オフライン図鑑</span>
+          <span class="eyebrow">ゲーム 1.2.2.0 • DLC対応 • App v1.7</span>
           <h1 class="hero-title">マイクラダンジョンズ2 アイテム図鑑</h1>
         </div>
       </div>
@@ -1584,15 +1584,49 @@ let state = {
   renderLimit: PAGE_SIZE
 };
 
+function getWeaponFamily(it) {
+  if (it.cat !== 'weapon') return '';
+  if (it.weight === '弓') return '弓';
+  if (it.weight === 'クロスボウ') return 'クロスボウ';
+  const b = (it.base && it.base !== '-') ? it.base : it.name;
+  if (/剣|ソード|クレイモア|サーベル|レイピア|リフトスラッシャー|クッキーカッター|肉切り包丁/.test(b)) return '剣';
+  if (/斧|アックス|ハルバード/.test(b)) return '斧';
+  if (/ダガー|ナイフ/.test(b)) return 'ダガー・ナイフ';
+  if (/ハンマー|メイス|マレット|粉砕棒|ツルハシ|シャベル/.test(b)) return 'ハンマー・鈍器';
+  if (/スピア|パイク|グレイブ|ランス/.test(b)) return '槍・長柄';
+  if (/サイス|シックル|鎌|杖/.test(b)) return '鎌・杖';
+  if (/ガントレット|爪|足巻き/.test(b)) return '拳・爪・他';
+  return '';
+}
+
+const WEAPON_FAMILY_KEYWORDS = {
+  '剣': '剣 ソード ブレード ロングソード グレートソード',
+  '斧': '斧 アックス ハチェット ハルバード',
+  'ダガー・ナイフ': 'ダガー ナイフ 短剣 ツインダガー',
+  'ハンマー・鈍器': 'ハンマー 鈍器 メイス マレット 粉砕棒 ツルハシ シャベル',
+  '槍・長柄': '槍 スピア パイク グレイブ ランス 長柄',
+  '鎌・杖': '鎌 サイス シックル 杖 スタッフ',
+  '拳・爪・他': '拳 爪 ガントレット クロー 足巻き',
+  '弓': '弓 ボウ ショートボウ ロングボウ',
+  'クロスボウ': 'クロスボウ 弩 ボウ'
+};
+
 const CAT_CHIPS = {
   weapon: [
     { id: 'melee', label: '⚔ 近接', match: it => it.sub === '近接' },
     { id: 'ranged', label: '🏹 遠距離', match: it => it.sub === '遠距離' },
+    { id: 'fam_sword', label: '🗡 剣', match: it => getWeaponFamily(it) === '剣' },
+    { id: 'fam_axe', label: '🪓 斧', match: it => getWeaponFamily(it) === '斧' },
+    { id: 'fam_dagger', label: '🔪 ダガー', match: it => getWeaponFamily(it) === 'ダガー・ナイフ' },
+    { id: 'fam_hammer', label: '🔨 ハンマー・鈍器', match: it => getWeaponFamily(it) === 'ハンマー・鈍器' },
+    { id: 'fam_spear', label: '🔱 槍・長柄', match: it => getWeaponFamily(it) === '槍・長柄' },
+    { id: 'fam_scythe', label: '🌙 鎌・杖', match: it => getWeaponFamily(it) === '鎌・杖' },
+    { id: 'fam_fist', label: '🥊 拳・爪', match: it => getWeaponFamily(it) === '拳・爪・他' },
+    { id: 'bow', label: '弓', match: it => it.weight === '弓' },
+    { id: 'xbow', label: 'クロスボウ', match: it => it.weight === 'クロスボウ' },
     { id: 'light', label: '軽量', match: it => it.weight === '軽量' },
     { id: 'medium', label: '中量', match: it => it.weight === '中' },
-    { id: 'heavy', label: '重量', match: it => it.weight === '重量' },
-    { id: 'bow', label: '弓', match: it => it.weight === '弓' },
-    { id: 'xbow', label: 'クロスボウ', match: it => it.weight === 'クロスボウ' }
+    { id: 'heavy', label: '重量', match: it => it.weight === '重量' }
   ],
   armor: [
     { id: 'head', label: '🪖 頭', match: it => it.sub === '頭' },
@@ -1636,8 +1670,11 @@ const CAT_CHIPS = {
 };
 
 ITEMS.forEach(it => {
+  const wf = getWeaponFamily(it);
+  it._wf = wf;
   it._hay = [
     it.name, it.en, it.sub, it.base, it.setName, it.weight,
+    wf, wf ? WEAPON_FAMILY_KEYWORDS[wf] : '',
     it.archetype, it.element, it.trigger, it.effect, it.ranks,
     it.source, it.rarity,
     it.cat === 'weapon' ? '武器' :
