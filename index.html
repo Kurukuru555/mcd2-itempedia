@@ -86,81 +86,78 @@
     padding: 14px 16px 96px;
   }
 
-  /* ===== Hero Banner ===== */
+  /* ===== Hero Banner (Compact) ===== */
   .hero {
     position: relative;
     overflow: hidden;
     display: flex;
     flex-wrap: wrap;
-    align-items: stretch;
+    align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding: 20px 22px;
-    margin-bottom: 14px;
-    border-radius: 20px;
-    background:
-      linear-gradient(125deg, rgba(16, 29, 36, 0.94) 0%, rgba(16, 20, 36, 0.94) 52%, rgba(31, 18, 44, 0.94) 100%);
-    border: 1px solid rgba(52, 211, 153, 0.25);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    gap: 10px 14px;
+    padding: 11px 15px;
+    margin-bottom: 10px;
+    border-radius: 16px;
+    background: linear-gradient(125deg, rgba(16, 29, 36, 0.94) 0%, rgba(16, 20, 36, 0.94) 55%, rgba(31, 18, 44, 0.94) 100%);
+    border: 1px solid rgba(52, 211, 153, 0.24);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   }
   .hero::before {
     content: "";
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(90deg, rgba(52, 211, 153, 0.06) 1px, transparent 1px),
-      linear-gradient(rgba(192, 132, 252, 0.05) 1px, transparent 1px);
-    background-size: 28px 28px;
-    mask-image: linear-gradient(135deg, rgba(0,0,0,0.65), transparent 65%);
+      linear-gradient(90deg, rgba(52, 211, 153, 0.05) 1px, transparent 1px),
+      linear-gradient(rgba(192, 132, 252, 0.04) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: linear-gradient(135deg, rgba(0,0,0,0.55), transparent 65%);
     pointer-events: none;
   }
   .hero-left {
     position: relative;
     z-index: 1;
-    flex: 1 1 360px;
     display: flex;
-    flex-direction: column;
-    justify-content: center;
+    align-items: center;
     gap: 10px;
+    min-width: 0;
   }
   .brand-row {
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 10px;
   }
   .brand-emblem {
-    width: 48px;
-    height: 48px;
-    flex: 0 0 48px;
-    border-radius: 13px;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 11px;
     display: flex;
     align-items: center;
     justify-content: center;
     background: linear-gradient(145deg, #11382e, #182238);
     border: 1px solid rgba(52, 211, 153, 0.55);
-    box-shadow: 0 0 22px rgba(52, 211, 153, 0.28), inset 0 1px 0 rgba(255,255,255,0.22);
+    box-shadow: 0 0 16px rgba(52, 211, 153, 0.24);
   }
   .eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.7rem;
+    gap: 5px;
+    font-size: 0.64rem;
     font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: 0.05em;
     color: var(--emerald-bright);
-    background: rgba(52, 211, 153, 0.12);
-    border: 1px solid rgba(52, 211, 153, 0.3);
-    padding: 2px 8px;
+    background: rgba(52, 211, 153, 0.11);
+    border: 1px solid rgba(52, 211, 153, 0.28);
+    padding: 1px 7px;
     border-radius: 999px;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
   .hero-title {
     margin: 0;
-    font-size: clamp(1.25rem, 2.5vw, 1.7rem);
+    font-size: clamp(1.05rem, 2.2vw, 1.32rem);
     font-weight: 900;
     letter-spacing: 0.01em;
-    line-height: 1.2;
+    line-height: 1.18;
     background: linear-gradient(95deg, #ffffff 0%, #d1fae5 52%, #e9d5ff 100%);
     -webkit-background-clip: text;
     background-clip: text;
@@ -294,48 +291,53 @@
   .mini-cat-bar { height: 3px; background: #232c44; border-radius: 999px; margin-top: 3px; overflow: hidden; }
   .mini-cat-fill { height: 100%; background: var(--emerald); border-radius: 999px; transition: width 0.3s ease; }
 
-  /* ===== Sticky Nav + Search Shell ===== */
+  /* ===== Sticky Nav + Search Shell (Compact) ===== */
   .sticky-shell {
     position: sticky;
-    top: 8px;
+    top: 6px;
     z-index: 40;
-    margin-bottom: 14px;
-    padding: 10px 12px;
-    border-radius: 16px;
-    background: rgba(11, 16, 28, 0.88);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    margin-bottom: 11px;
+    padding: 7px 10px;
+    border-radius: 14px;
+    background: rgba(11, 16, 28, 0.90);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
   }
 
   /* Category Tabs */
   .tabs {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding-bottom: 8px;
-    margin-bottom: 8px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 5px;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
   .tabs::-webkit-scrollbar { display: none; }
   .chip-bar {
     display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 4px;
     align-items: center;
-    padding: 0 0 8px;
-    margin-bottom: 8px;
+    padding: 0 0 6px;
+    margin-bottom: 6px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
+  .chip-bar::-webkit-scrollbar { display: none; }
   .fchip {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    padding: 4px 10px;
+    padding: 3px 9px;
     border-radius: 999px;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 700;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border-strong);
@@ -348,20 +350,20 @@
     background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(52, 211, 153, 0.18));
     border-color: var(--cyan);
     color: #cffafe;
-    box-shadow: 0 0 12px rgba(34, 211, 238, 0.22);
+    box-shadow: 0 0 10px rgba(34, 211, 238, 0.22);
   }
-  .fchip-cnt { font-size: 0.66rem; opacity: 0.78; font-variant-numeric: tabular-nums; }
+  .fchip-cnt { font-size: 0.64rem; opacity: 0.78; font-variant-numeric: tabular-nums; }
   .tab {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 12px;
+    gap: 5px;
+    padding: 5px 10px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border);
     color: var(--text-sub);
-    font-size: 0.83rem;
+    font-size: 0.78rem;
     font-weight: 700;
     transition: all 0.15s ease;
     white-space: nowrap;
@@ -523,26 +525,26 @@
   .toggle-btn.active-emerald { background: var(--emerald-bg); border-color: var(--emerald); color: var(--emerald-bright); box-shadow: 0 0 12px rgba(52,211,153,0.2); }
   .toggle-btn.active-cyan { background: var(--cyan-bg); border-color: var(--cyan); color: #cffafe; box-shadow: 0 0 12px rgba(34,211,238,0.24); }
   .filter-drawer-btn {
-    display: none;
+    display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 7px 11px;
-    min-height: 36px;
-    border-radius: 10px;
+    gap: 4px;
+    padding: 5px 10px;
+    min-height: 32px;
+    border-radius: 9px;
     background: rgba(34, 211, 238, 0.1);
     border: 1px solid rgba(34, 211, 238, 0.38);
     color: var(--cyan);
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     font-weight: 800;
   }
   .filter-badge {
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
     border-radius: 999px;
     background: var(--cyan);
     color: #061218;
-    font-size: 0.7rem;
+    font-size: 0.66rem;
     font-weight: 900;
     display: inline-flex;
     align-items: center;
@@ -550,15 +552,16 @@
   }
 
   .filter-advanced {
-    display: flex;
+    display: none;
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
     justify-content: space-between;
-    margin-top: 8px;
-    padding-top: 8px;
+    margin-top: 7px;
+    padding-top: 7px;
     border-top: 1px solid rgba(255, 255, 255, 0.06);
   }
+  .filter-advanced.open { display: flex; }
   .filter-selects {
     display: flex;
     flex-wrap: wrap;
@@ -1425,40 +1428,27 @@
 <div class="container">
   <header class="hero">
     <div class="hero-left">
-      <div class="brand-row">
-        <div class="brand-emblem" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-            <path d="M12 2L20 7.5V16.5L12 22L4 16.5V7.5L12 2Z" fill="url(#emGrad)" stroke="#a7f3d0" stroke-width="1.3"/>
-            <path d="M12 2V22M4 7.5L12 12L20 7.5" stroke="rgba(255,255,255,0.45)" stroke-width="1.1"/>
-            <defs>
-              <linearGradient id="emGrad" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#34d399"/>
-                <stop offset="1" stop-color="#059669"/>
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
-        <div>
-          <span class="eyebrow">ゲーム 1.2.2.0 • DLC切替 • App v1.8</span>
-          <h1 class="hero-title">マイクラダンジョンズ2 アイテム図鑑</h1>
-        </div>
+      <div class="brand-emblem" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L20 7.5V16.5L12 22L4 16.5V7.5L12 2Z" fill="url(#emGrad)" stroke="#a7f3d0" stroke-width="1.3"/>
+          <path d="M12 2V22M4 7.5L12 12L20 7.5" stroke="rgba(255,255,255,0.45)" stroke-width="1.1"/>
+          <defs>
+            <linearGradient id="emGrad" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#34d399"/>
+              <stop offset="1" stop-color="#059669"/>
+            </linearGradient>
+          </defs>
+        </svg>
       </div>
-      <p class="hero-sub">全361種＋最強ビルド6種を収録。ゲット記録・ビルド完成度・VS比較までこれひとつ。</p>
-      <div class="hero-actions">
-        <button id="btnGacha" class="gacha-btn" type="button">🎲 ランダムPick</button>
-        <button id="btnJumpBuilds" class="hero-pill-btn" type="button">⚡ 最強ビルドを見る</button>
-        <button id="btnBackupToggle" class="hero-pill-btn" type="button">💾 バックアップ</button>
-        <button id="btnInstall" class="hero-pill-btn" type="button" style="display:none;border-color:rgba(52,211,153,0.55);color:var(--emerald-bright);">📲 アプリで入れる</button>
+      <div>
+        <span class="eyebrow">ゲーム 1.2.2.0 • DLC切替 • App v1.9</span>
+        <h1 class="hero-title">マイクラダンジョンズ2 アイテム図鑑</h1>
       </div>
     </div>
-
-    <div class="progress-box">
-      <div class="rank-row">
-        <span class="rank-badge" id="rankBadge">🏅 見習い冒険者</span>
-        <strong class="progress-num" id="progressText">0 / 328 (0.0%)</strong>
-      </div>
-      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
-      <div class="mini-cats" id="miniCatProgress"></div>
+    <div class="hero-actions" style="position:relative;z-index:1;">
+      <button id="btnGacha" class="gacha-btn" type="button" style="padding:5px 11px;font-size:0.75rem;">🎲 ランダム</button>
+      <button id="btnJumpBuilds" class="hero-pill-btn" type="button" style="padding:5px 10px;font-size:0.75rem;">⚡ ビルド</button>
+      <button id="btnInstall" class="hero-pill-btn" type="button" style="display:none;padding:5px 10px;font-size:0.75rem;border-color:rgba(52,211,153,0.55);color:var(--emerald-bright);">📲 アプリ</button>
     </div>
   </header>
 
@@ -1469,21 +1459,20 @@
     <div class="search-line">
       <div class="search-wrap">
         <span class="search-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
             <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
           </svg>
         </span>
-        <input id="searchInput" class="search-input" type="text" placeholder="名前・英語・効果・地域で検索…" autocomplete="off">
+        <input id="searchInput" class="search-input" type="text" placeholder="名前・英語・効果・地域で検索…" autocomplete="off" style="padding:7px 30px 7px 33px;font-size:0.84rem;">
         <button id="searchClear" class="search-clear" type="button" title="検索をクリア" aria-label="検索をクリア">✕</button>
       </div>
 
       <div class="quick-pills" id="quickPills">
-        <button id="btnStar" class="toggle-btn" type="button">★ おすすめ</button>
-        <button id="btnAM" class="toggle-btn" type="button">◎ 高評価</button>
-        <button id="btnOwnedFilter" class="toggle-btn" type="button">所持: すべて</button>
-        <button id="btnDlcToggle" class="toggle-btn" type="button" title="DLC『The Humblers Awaken』の33アイテムを表示/非表示">DLC: OFF</button>
+        <button id="btnStar" class="toggle-btn" type="button" style="padding:5px 9px;min-height:32px;font-size:0.76rem;">★ おすすめ</button>
+        <button id="btnAM" class="toggle-btn" type="button" style="padding:5px 9px;min-height:32px;font-size:0.76rem;">◎ 高評価</button>
+        <button id="btnDlcToggle" class="toggle-btn" type="button" style="padding:5px 9px;min-height:32px;font-size:0.76rem;" title="DLC『The Humblers Awaken』の33アイテムを表示/非表示">DLC: OFF</button>
         <button id="btnFilterDrawer" class="filter-drawer-btn" type="button">
-          絞り込み <span class="filter-badge" id="filterCountBadge" style="display:none">0</span>
+          ⚙ 絞り込み <span class="filter-badge" id="filterCountBadge" style="display:none">0</span>
         </button>
       </div>
     </div>
@@ -1519,7 +1508,6 @@
         </div>
       </div>
     </div>
-    <input id="importFile" class="hidden-input" type="file" accept="application/json">
   </div>
 
   <main id="content"></main>
@@ -1875,7 +1863,8 @@ function renderSubOptions() {
     subs.map(s => `<option value="${esc(s)}" ${state.sub === s ? 'selected' : ''}>${esc(s)}</option>`).join('');
 }
 
-function updateProgress() {
+function updateProgress() {}
+function _unusedUpdateProgress() {
   const pool = getActivePool();
   const total = pool.length;
   const done = pool.filter(x => ownedSet.has(x.id)).length;
@@ -2280,7 +2269,7 @@ function renderBuilds() {
       const name = n.trim();
       const it = ITEM_BY_NAME.get(name);
       if (it) {
-        const ow = ownedSet.has(it.id);
+        const ow = false;
         return `<button type="button" class="eq-chip ${ow ? 'owned' : ''}" data-open-id="${it.id}">` +
           `<img src="${it.img}" alt="" class="${it.imgKind === 'pixel' ? 'pixel' : ''}">${esc(name)}${ow ? ' <span class="chip-chk">✓</span>' : ''}</button>`;
       }
@@ -2296,9 +2285,7 @@ function renderBuilds() {
         <div class="build-head">
           <div class="build-title-row">
             <h3 class="build-title">${esc(b.name)}</h3>
-            <span class="build-pct-badge ${isComplete ? 'complete' : ''}">${isComplete ? '✓ 完成!' : `揃い ${pr.owned}/${pr.total}`}</span>
           </div>
-          <div class="build-prog"><div class="build-prog-fill" style="width:${pr.pct}%"></div></div>
           <p class="build-note">${esc(b.note)}</p>
         </div>
         <div class="build-slots">
@@ -2334,7 +2321,7 @@ function renderKeep() {
   function miniChip(name) {
     const it = ITEM_BY_NAME.get(name);
     if (!it) return `<span class="eq-chip no-link">${esc(name)}</span>`;
-    const ow = ownedSet.has(it.id);
+    const ow = false;
     const bc = BUILD_COUNT_BY_NAME.get(name) || 0;
     return `<button type="button" class="eq-chip ${ow ? 'owned' : ''}" data-id="${it.id}">` +
       `<img src="${it.img}" alt="" class="${it.imgKind === 'pixel' ? 'pixel' : ''}">${esc(name)}` +
@@ -2346,7 +2333,7 @@ function renderKeep() {
     <section class="keep-banner">
       <div>
         <h2>🔒 分解せずに残しておきたいアイテム</h2>
-        <p>reochin.com ★・AppMedia ◎ と最強ビルド採用数をもとに整理。核装備所持: <strong>${ownedCore} / ${coreList.length}件</strong></p>
+        <p>reochin.com ★・AppMedia ◎ と最強ビルド採用数をもとに整理（核装備 ${coreList.length}件）</p>
       </div>
       <button type="button" class="btn-primary" id="btnFilterStarAM">★＋◎ のみで一覧表示</button>
     </section>
@@ -2355,7 +2342,7 @@ function renderKeep() {
       <h3 class="keep-sec-title">👑 最優先キープ（複数ビルドで使い回す核装備）</h3>
       <div class="keep-grid">
         ${coreList.map(({ it, count }) => {
-          const ow = ownedSet.has(it.id);
+          const ow = false;
           const note = KEEP_CORE_NOTES[it.name] || it.effect || '';
           return `<article class="keep-card ${ow ? 'is-owned' : ''}" data-id="${it.id}">
             <img src="${it.img}" alt="${esc(it.name)}" class="${it.imgKind === 'pixel' ? 'pixel' : ''}" decoding="async">
@@ -2367,7 +2354,7 @@ function renderKeep() {
               </div>
               <div class="keep-note">${esc(note)}</div>
             </div>
-            <button type="button" class="own-btn ${ow ? 'owned' : ''}" data-toggle-id="${it.id}">${ow ? '✓ 済' : 'GET?'}</button>
+            
           </article>`;
         }).join('')}
       </div>
@@ -2437,7 +2424,7 @@ function render() {
   let bodyHtml = '';
   if (state.view === 'grid') {
     bodyHtml = `<div class="grid">` + visible.map(it => {
-      const owned = ownedSet.has(it.id);
+      const owned = false;
       const cmp = compareIds.includes(it.id);
       return `
         <article class="card ${cardBorderClass(it)} ${owned ? 'is-owned' : ''} ${cmp ? 'is-compared' : ''}" data-id="${it.id}">
@@ -2461,7 +2448,7 @@ function render() {
             <span class="card-sub">${esc(CAT_JP[it.cat])}${it.sub ? '・' + esc(it.sub) : ''}</span>
             <div class="card-foot-btns">
               <button type="button" class="cmp-btn ${cmp ? 'active' : ''}" data-cmp-id="${it.id}" title="比較トレイに追加">${cmp ? 'VS中' : '+比較'}</button>
-              <button type="button" class="own-btn ${owned ? 'owned' : ''}" data-toggle-id="${it.id}">${owned ? '✓ 済' : 'GET?'}</button>
+              
             </div>
           </div>
         </article>`;
@@ -2469,10 +2456,10 @@ function render() {
   } else {
     bodyHtml = `<div class="table-wrap"><table>
       <thead><tr>
-        <th></th><th>名前 / 英語名</th><th>分類</th><th>レア度</th><th>評価</th><th>主要スペック</th><th>効果・特徴</th><th>比較</th><th>所持</th>
+        <th></th><th>名前 / 英語名</th><th>分類</th><th>レア度</th><th>評価</th><th>主要スペック</th><th>効果・特徴</th><th>比較</th>
       </tr></thead>
       <tbody>` + visible.map(it => {
-      const owned = ownedSet.has(it.id);
+      const owned = false;
       const cmp = compareIds.includes(it.id);
       const spec = it.cat === 'weapon' ? [it.weight, it.combo, it.dps && it.dps !== '-' ? 'DPS ' + it.dps : ''].filter(Boolean).join(' / ')
         : it.cat === 'artifact' ? [`CD ${it.cd}`, `ソウル ${it.soul}`, it.element].filter(Boolean).join(' / ')
@@ -2487,7 +2474,7 @@ function render() {
         <td style="white-space:nowrap;font-size:0.76rem">${esc(spec || '—')}</td>
         <td style="max-width:250px;font-size:0.76rem;color:var(--text-sub)">${esc(it.effect || '—')}</td>
         <td><button type="button" class="cmp-btn ${cmp ? 'active' : ''}" data-cmp-id="${it.id}">${cmp ? '中' : '+'}</button></td>
-        <td><button type="button" class="own-btn ${owned ? 'owned' : ''}" data-toggle-id="${it.id}">${owned ? '済' : '未'}</button></td>
+        
       </tr>`;
     }).join('') + `</tbody></table></div>`;
   }
@@ -2507,7 +2494,7 @@ function openModal(id) {
   const it = ITEM_BY_ID.get(id);
   if (!it) return;
   activeModalItemId = id;
-  const owned = ownedSet.has(it.id);
+  const owned = false;
   const cmp = compareIds.includes(it.id);
   const kvs = [];
   kvs.push(['分類', `${CAT_JP[it.cat]}${it.sub ? '（' + it.sub + '）' : ''}`]);
@@ -2552,7 +2539,7 @@ function openModal(id) {
     <div class="modal-sec"><h4>主な入手先・ドロップ地域・クエスト</h4><p>${esc(it.source || '—')}</p></div>
     <div class="modal-actions">
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn-primary ${owned ? 'owned' : ''}" id="modalOwnBtn">${owned ? '✓ 所持済（解除する）' : '🎉 GET! 所持済に記録'}</button>
+        
         <button type="button" class="cmp-btn ${cmp ? 'active' : ''}" id="modalCmpBtn" style="padding:8px 13px;font-size:0.8rem;">${cmp ? 'VSトレイから外す' : '+ 比較に追加'}</button>
       </div>
       ${it.url ? `<a class="btn-link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">参照ソース ↗</a>` : ''}
@@ -2566,10 +2553,7 @@ function openModal(id) {
   `;
   document.getElementById('modalBackdrop').classList.add('open');
   document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
-  document.getElementById('modalOwnBtn').addEventListener('click', e => {
-    toggleOwned(it.id, e);
-    openModal(it.id);
-  });
+
   document.getElementById('modalCmpBtn').addEventListener('click', () => {
     toggleCompare(it.id);
     openModal(it.id);
@@ -2697,7 +2681,7 @@ document.getElementById('btnAM').addEventListener('click', e => {
   e.currentTarget.classList.toggle('active-amethyst', state.amOnly);
   render();
 });
-document.getElementById('btnOwnedFilter').addEventListener('click', e => {
+document.getElementById('btnOwnedFilter')?.addEventListener('click', e => {
   const order = ['all', 'owned', 'unowned'];
   const labels = { all: '所持: すべて', owned: '所持: 所持済', unowned: '所持: 未所持' };
   state.ownedFilter = order[(order.indexOf(state.ownedFilter) + 1) % order.length];
@@ -2744,9 +2728,7 @@ document.getElementById('btnResetFilters').addEventListener('click', () => {
   document.getElementById('sortSelect').value = 'default';
   document.getElementById('btnStar').classList.remove('active-gold');
   document.getElementById('btnAM').classList.remove('active-amethyst');
-  const ob = document.getElementById('btnOwnedFilter');
-  ob.textContent = '所持: すべて';
-  ob.classList.remove('active-emerald');
+
   render();
   showToast('条件をリセットしました');
 });
@@ -2782,7 +2764,7 @@ document.getElementById('btnJumpBuilds').addEventListener('click', () => {
   render();
   document.getElementById('catTabs').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
-document.getElementById('btnBackupToggle').addEventListener('click', openBackupModal);
+document.getElementById('btnBackupToggle')?.addEventListener('click', openBackupModal);
 
 document.getElementById('btnOpenCompare').addEventListener('click', openCompareModal);
 document.getElementById('btnClearCompare').addEventListener('click', () => {
@@ -2791,7 +2773,7 @@ document.getElementById('btnClearCompare').addEventListener('click', () => {
   render();
 });
 
-document.getElementById('importFile').addEventListener('change', e => {
+document.getElementById('importFile')?.addEventListener('change', e => {
   const file = e.target.files?.[0];
   if (!file) return;
   const reader = new FileReader();
